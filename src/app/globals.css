@@ -5,3 +5,19 @@
 .animate-rise{animation:rise-in .75s cubic-bezier(.2,.75,.25,1) both}.animate-float{animation:float-soft 6s ease-in-out infinite}
 html[data-theme=dark]{color-scheme:dark}html[data-theme=dark] body{background:#0b1220;color:#e5edf8}html[data-theme=dark] .dashboard-shell{background:#0b1220}html[data-theme=dark] .dashboard-panel{background:#111c2e;border-color:#26354a;color:#e5edf8}html[data-theme=dark] .dashboard-muted{color:#94a3b8}html[data-theme=dark] .dashboard-sidebar{background:#0f1a2b;border-color:#26354a}html[data-theme=dark] .dashboard-nav-active{background:#1d3558;color:#bfdbfe}html[data-theme=dark] .dashboard-nav-item{color:#a7b6ca}html[data-theme=dark] .dashboard-nav-item:hover{background:#1a2a40;color:#eff6ff}html[data-theme=dark] .dashboard-line{border-color:#26354a}html[data-theme=dark] .dashboard-soft{background:#17263b}html[data-theme=dark] .dashboard-heading{color:#f1f5f9}html[data-theme=dark] .dashboard-table-row:hover{background:#17263b}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+html[data-theme=dark] .dashboard-shell .text-slate-950,
+html[data-theme=dark] .dashboard-shell .text-slate-900,
+html[data-theme=dark] .dashboard-shell .text-slate-800,
+html[data-theme=dark] .dashboard-shell .text-slate-700 { color:#e5edf8 !important; }
+html[data-theme=dark] .dashboard-shell .text-slate-600 { color:#c0cddd !important; }
+html[data-theme=dark] .dashboard-shell .text-slate-500,
+html[data-theme=dark] .dashboard-shell .text-slate-400 { color:#94a3b8 !important; }
+html[data-theme=dark] .dashboard-shell .bg-white,
+html[data-theme=dark] .dashboard-shell .bg-white\/90,
+html[data-theme=dark] .dashboard-shell .bg-white\/\[\.04\],
+html[data-theme=dark] .dashboard-shell .bg-slate-50,
+html[data-theme=dark] .dashboard-shell .bg-slate-50\/80,
+html[data-theme=dark] .dashboard-shell .bg-slate-100 { background-color:#17263b !important; }
+html[data-theme=dark] .dashboard-shell .border-slate-100,
+html[data-theme=dark] .dashboard-shell .border-slate-200 { border-color:#26354a !important; }
