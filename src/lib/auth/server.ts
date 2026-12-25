@@ -1,0 +1,8 @@
+import "server-only";
+import {redirect} from "next/navigation";
+import {createSupabaseServerClient} from "@/lib/supabase/server";
+import {roleHomes,type AppRole} from "./roles";
+export type SessionContext={userId:string;email:string;fullName:string;role:AppRole;villageId:string|null;villageName:string|null;territoryId:string|null};
+export async function getSessionContext():Promise<SessionContext|null>{const db=await createSupabaseServerClient();const {data:{user}}=await db.auth.getUser();if(!user)return null;const {data:p}=await db.from("profiles").select("full_name").eq("id",user.id).maybeSingle();const {data:pa}=await db.from("platform_admins").select("user_id").eq("user_id",user.id).maybeSingle();if(pa)return {userId:user.id,email:user.email??"",fullName:p?.full_name??user.email??"Superadmin",role:"platform_admin",villageId:null,villageName:null,territoryId:null};const {data:ms}=await db.from("village_memberships").select("village_id,role,territory_id,villages(name)").eq("user_id",user.id).eq("is_active",true).order("created_at");const m=ms?.[0];if(!m)return null;const v=Array.isArray(m.villages)?m.villages[0]:m.villages;return {userId:user.id,email:user.email??"",fullName:p?.full_name??user.email??"Pengguna",role:m.role as AppRole,villageId:m.village_id,villageName:v?.name??"Desa",territoryId:m.territory_id??null};}
+export async function requireSession(){const c=await getSessionContext();if(!c)redirect("/login");return c;}
+export async function requireRole(allowed:AppRole[]){const c=await requireSession();if(!allowed.includes(c.role))redirect(roleHomes[c.role]);return c;}
