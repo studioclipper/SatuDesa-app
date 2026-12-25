@@ -270,7 +270,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 begin
   insert into public.profiles(id, full_name, phone)
   values (
@@ -283,7 +283,7 @@ begin
         phone = coalesce(excluded.phone, public.profiles.phone);
   return new;
 end;
-$;
+$$;
 
 -- The auth.users profile trigger is intentionally callable only as a trigger.
 revoke all on function public.handle_new_user_profile() from public, anon, authenticated;
