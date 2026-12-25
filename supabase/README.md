@@ -35,3 +35,27 @@ The deployment workflow links only to the project reference supplied in the envi
 - Audit triggers store resource identifiers and operation metadata, not row snapshots or personal data.
 - Only platform administrators can assign the `village_admin` role.
 - Local seed data is disabled until a dedicated synthetic-data seed is added.
+
+
+## Initial platform administrator bootstrap
+
+There is intentionally no public API that can promote an account to platform administrator. After the first operator has registered and verified their email, a trusted project owner must run this once in the Supabase SQL Editor, replacing the placeholder with the exact verified email:
+
+```sql
+insert into public.platform_admins (user_id)
+select id
+from auth.users
+where lower(email) = lower('ADMIN_EMAIL_REPLACE_ME')
+  and email_confirmed_at is not null
+on conflict (user_id) do nothing;
+```
+
+Verify the assignment before allowing the operator to use the platform:
+
+```sql
+select u.email, u.email_confirmed_at, pa.created_at
+from public.platform_admins pa
+join auth.users u on u.id = pa.user_id;
+```
+
+Do not grant client-side INSERT, UPDATE, or DELETE privileges on `platform_admins`. Keep this bootstrap limited to the trusted project owner.
