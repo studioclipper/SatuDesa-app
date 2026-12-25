@@ -1,5 +1,5 @@
 begin;
-select plan(37);
+select plan(40);
 
 select has_table('public', 'villages', 'villages table exists');
 select has_table('public', 'profiles', 'profiles table exists');
@@ -57,6 +57,18 @@ select ok(not exists (
 ), 'new public functions do not inherit anonymous or authenticated execute grants');
 
 
+
+select ok(not coalesce(has_function_privilege('anon', to_regprocedure('public.rls_auto_enable()'), 'EXECUTE'), false), 'Supabase RLS event helper is not exposed to anonymous RPC calls');
+select ok(not coalesce(has_function_privilege('authenticated', to_regprocedure('public.rls_auto_enable()'), 'EXECUTE'), false), 'Supabase RLS event helper is not exposed to authenticated RPC calls');
+select is((
+  select count(*)::int from (
+    select tablename, cmd
+    from pg_policies
+    where schemaname = 'public' and roles = array['authenticated']::name[]
+    group by tablename, cmd
+    having count(*) > 1
+  ) duplicate_policies
+), 0, 'public tables have no duplicate permissive policies for authenticated users');
 
 select * from finish();
 rollback;
