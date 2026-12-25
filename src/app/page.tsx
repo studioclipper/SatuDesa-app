@@ -1,161 +1,41 @@
 import Link from "next/link";
-import {
-  ArrowRight,
-  Building2,
-  FileCheck2,
-  Landmark,
-  ShieldCheck,
-  Users,
-} from "lucide-react";
+import { ArrowRight, ArrowUpRight, Building2, ChartNoAxesCombined, CheckCircle2, FileCheck2, Globe2, Landmark, ShieldCheck, Sparkles, Users, WalletCards } from "lucide-react";
 
-const features = [
-  {
-    icon: Users,
-    title: "Data Kependudukan",
-    description: "Kelola data penduduk, keluarga, dan wilayah secara terstruktur.",
-  },
-  {
-    icon: FileCheck2,
-    title: "Administrasi Digital",
-    description: "Permohonan surat, verifikasi, persetujuan, dan arsip dalam satu alur.",
-  },
-  {
-    icon: Landmark,
-    title: "Tata Kelola Desa",
-    description: "Pantau program, aset, anggaran, dan transparansi pemerintahan desa.",
-  },
+const features=[
+ {icon:Users,title:"Data kependudukan",text:"Data penduduk, keluarga, dan wilayah tersusun rapi dalam satu sumber data."},
+ {icon:FileCheck2,title:"Administrasi digital",text:"Permohonan surat, verifikasi, persetujuan, hingga arsip lebih tertata."},
+ {icon:WalletCards,title:"Keuangan dan aset",text:"Pantau anggaran, kegiatan, inventaris, serta pelaporan desa."},
+ {icon:Landmark,title:"Tata kelola desa",text:"Kelola perangkat, kelembagaan, program, dan aktivitas pemerintahan."},
+ {icon:Globe2,title:"Portal masyarakat",text:"Informasi publik dan akses layanan yang mudah dijangkau warga."},
+ {icon:ChartNoAxesCombined,title:"Laporan terpadu",text:"Ringkasan dan indikator untuk membantu keputusan yang lebih tepat."}
 ];
+const highlights=["Satu akun untuk berbagai desa","Hak akses sesuai tanggung jawab","Arsip dokumen terpusat","Layanan publik lebih transparan"];
 
-export default function HomePage() {
-  return (
-    <main className="min-h-screen overflow-hidden">
-      <header className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5 lg:px-8">
-        <Link href="/" className="flex items-center gap-3">
-          <span className="flex size-11 items-center justify-center rounded-2xl bg-blue-700 text-white shadow-lg shadow-blue-900/15">
-            <Building2 size={23} />
-          </span>
-          <span>
-            <span className="block text-lg font-bold tracking-tight">SatuDesa</span>
-            <span className="block text-xs text-slate-500">Digital Village Platform</span>
-          </span>
-        </Link>
-        <nav className="hidden items-center gap-8 text-sm font-medium text-slate-600 md:flex">
-          <a href="#fitur" className="transition hover:text-blue-700">Fitur</a>
-          <a href="#tentang" className="transition hover:text-blue-700">Tentang</a>
-          <a href="#keamanan" className="transition hover:text-blue-700">Keamanan</a>
-        </nav>
-        <Link
-          href="/login"
-          className="inline-flex items-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-blue-900/15 transition hover:bg-blue-800"
-        >
-          Masuk aplikasi <ArrowRight size={16} />
-        </Link>
-      </header>
-
-      <section id="tentang" className="relative mx-auto grid max-w-7xl items-center gap-14 px-5 pb-24 pt-16 lg:grid-cols-[1.08fr_.92fr] lg:px-8 lg:pb-32 lg:pt-24">
-        <div className="relative z-10">
-          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50 px-3.5 py-2 text-xs font-semibold text-blue-800">
-            <span className="size-2 rounded-full bg-emerald-500" />
-            Satu platform untuk desa yang lebih maju
-          </div>
-          <h1 className="max-w-3xl text-4xl font-bold leading-[1.12] tracking-tight text-slate-950 sm:text-5xl lg:text-6xl">
-            Pelayanan desa lebih <span className="text-blue-700">mudah,</span> tata kelola lebih <span className="text-blue-700">terarah.</span>
-          </h1>
-          <p className="mt-7 max-w-xl text-base leading-8 text-slate-600 sm:text-lg">
-            SatuDesa menghubungkan administrasi pemerintahan, data desa, dan pelayanan masyarakat dalam satu platform digital yang aman dan terintegrasi.
-          </p>
-          <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-            <Link href="/login" className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-700 px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-blue-800">
-              Mulai gunakan SatuDesa <ArrowRight size={17} />
-            </Link>
-            <a href="#fitur" className="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-6 py-3.5 text-sm font-semibold text-slate-700 transition hover:border-blue-200 hover:text-blue-700">
-              Jelajahi fitur
-            </a>
-          </div>
-          <div className="mt-10 flex flex-wrap gap-x-7 gap-y-3 text-xs font-medium text-slate-500">
-            <span className="inline-flex items-center gap-2"><ShieldCheck size={15} className="text-emerald-600" /> Akses berbasis peran</span>
-            <span className="inline-flex items-center gap-2"><Building2 size={15} className="text-blue-700" /> Multi-desa</span>
-            <span className="inline-flex items-center gap-2"><Users size={15} className="text-blue-700" /> Portal masyarakat</span>
-          </div>
-        </div>
-
-        <div className="relative">
-          <div className="absolute -inset-8 rounded-[2.5rem] bg-gradient-to-br from-blue-100 via-sky-50 to-indigo-100 blur-2xl" />
-          <div className="relative rounded-[2rem] border border-white bg-white p-4 shadow-2xl shadow-blue-950/10 sm:p-6">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-              <div>
-                <p className="text-xs font-semibold text-slate-500">RINGKASAN DESA</p>
-                <p className="mt-1 text-lg font-bold text-slate-900">Dashboard pemerintahan</p>
-              </div>
-              <span className="rounded-lg bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700">Sistem aktif</span>
-            </div>
-            <div className="mt-5 grid grid-cols-2 gap-3">
-              {[
-                ["Penduduk", "4.286", "Total terdata"],
-                ["Keluarga", "1.248", "Kepala keluarga"],
-                ["Surat masuk", "36", "Perlu diproses"],
-                ["Pengaduan", "08", "Perlu tindak lanjut"],
-              ].map(([label, value, note]) => (
-                <div key={label} className="rounded-2xl border border-slate-100 bg-slate-50/80 p-4">
-                  <p className="text-xs font-medium text-slate-500">{label}</p>
-                  <p className="mt-2 text-2xl font-bold tracking-tight text-slate-900">{value}</p>
-                  <p className="mt-1 text-[11px] text-slate-400">{note}</p>
-                </div>
-              ))}
-            </div>
-            <div className="mt-4 rounded-2xl bg-blue-700 p-5 text-white">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-xs text-blue-100">Pelayanan masyarakat</p>
-                  <p className="mt-1 text-lg font-semibold">Semua layanan terhubung</p>
-                </div>
-                <FileCheck2 size={28} className="text-blue-100" />
-              </div>
-              <div className="mt-5 h-2 overflow-hidden rounded-full bg-blue-500">
-                <div className="h-full w-3/4 rounded-full bg-white" />
-              </div>
-              <p className="mt-2 text-[11px] text-blue-100">Ilustrasi tampilan — bukan data operasional.</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section id="fitur" className="border-y border-slate-200/80 bg-white py-20">
-        <div className="mx-auto max-w-7xl px-5 lg:px-8">
-          <div className="max-w-2xl">
-            <p className="text-xs font-bold uppercase tracking-[.18em] text-blue-700">Ekosistem SatuDesa</p>
-            <h2 className="mt-3 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">Fondasi digital untuk seluruh kebutuhan desa.</h2>
-            <p className="mt-4 leading-7 text-slate-600">Modul dirancang saling terhubung agar perangkat desa dan masyarakat memperoleh pengalaman layanan yang konsisten.</p>
-          </div>
-          <div className="mt-10 grid gap-5 md:grid-cols-3">
-            {features.map(({ icon: Icon, title, description }) => (
-              <article key={title} className="rounded-2xl border border-slate-200 bg-white p-6 transition hover:-translate-y-1 hover:border-blue-200 hover:shadow-xl hover:shadow-blue-950/5">
-                <span className="flex size-12 items-center justify-center rounded-xl bg-blue-50 text-blue-700"><Icon size={23} /></span>
-                <h3 className="mt-5 text-lg font-bold text-slate-900">{title}</h3>
-                <p className="mt-2 text-sm leading-6 text-slate-600">{description}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section id="keamanan" className="mx-auto max-w-7xl px-5 py-16 lg:px-8">
-        <div className="flex flex-col gap-5 rounded-3xl bg-slate-950 p-8 text-white md:flex-row md:items-center md:justify-between md:p-12">
-          <div className="max-w-2xl">
-            <p className="text-xs font-bold uppercase tracking-[.18em] text-blue-300">Aman sejak fondasi</p>
-            <h2 className="mt-3 text-2xl font-bold sm:text-3xl">Data desa dikelola dengan kontrol akses yang jelas.</h2>
-            <p className="mt-3 text-sm leading-7 text-slate-300">Pemisahan tenant, izin berbasis peran, dan pencatatan aktivitas menjadi bagian dari rancangan inti SatuDesa.</p>
-          </div>
-          <ShieldCheck size={54} className="shrink-0 text-blue-300" />
-        </div>
-      </section>
-
-      <footer className="border-t border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-7xl flex-col gap-2 px-5 py-7 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between lg:px-8">
-          <span>© {new Date().getFullYear()} SatuDesa. Platform Digital Pemerintahan Desa.</span>
-          <span>Dibangun untuk pelayanan publik yang lebih baik.</span>
-        </div>
-      </footer>
-    </main>
-  );
+export default function HomePage(){
+ return <main className="overflow-hidden bg-[#f7f9fc] text-slate-900">
+  <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-white/85 backdrop-blur-xl"><div className="mx-auto flex h-[76px] max-w-7xl items-center justify-between px-5 lg:px-8">
+   <Link href="/" className="flex items-center gap-3"><span className="flex size-11 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-700 to-indigo-700 text-white shadow-lg shadow-blue-900/20"><Building2 size={22}/></span><span><strong className="block text-[17px] tracking-tight">SatuDesa</strong><span className="block text-[10px] font-semibold uppercase tracking-[.16em] text-slate-400">Digital village ecosystem</span></span></Link>
+   <nav className="hidden items-center gap-8 text-[13px] font-semibold text-slate-600 md:flex"><a href="#solusi" className="transition hover:text-blue-700">Solusi</a><a href="#modul" className="transition hover:text-blue-700">Modul</a><a href="#keamanan" className="transition hover:text-blue-700">Keamanan</a></nav>
+   <div className="flex items-center gap-2"><Link href="/login" className="hidden rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 sm:inline-flex">Masuk</Link><Link href="/dashboard" className="inline-flex items-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-blue-900/15 transition hover:-translate-y-0.5 hover:bg-blue-800">Lihat dashboard <ArrowUpRight size={16}/></Link></div>
+  </div></header>
+  <section id="solusi" className="relative isolate"><div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_78%_22%,rgba(191,219,254,.58),transparent_37%),radial-gradient(ellipse_at_10%_70%,rgba(224,231,255,.58),transparent_34%)]"/>
+   <div className="mx-auto grid max-w-7xl items-center gap-14 px-5 pb-24 pt-16 sm:pt-20 lg:grid-cols-[.96fr_1.04fr] lg:px-8 lg:pb-28 lg:pt-24">
+    <div className="animate-rise"><div className="mb-7 inline-flex items-center gap-2 rounded-full border border-blue-100 bg-white/80 px-3.5 py-2 text-[11px] font-bold tracking-wide text-blue-800 shadow-sm"><Sparkles size={14}/> PLATFORM DIGITAL PEMERINTAHAN DESA</div>
+     <h1 className="max-w-2xl text-[42px] font-bold leading-[1.08] tracking-[-.045em] text-slate-950 sm:text-5xl lg:text-[62px]">Satu ekosistem untuk <span className="bg-gradient-to-r from-blue-700 to-indigo-600 bg-clip-text text-transparent">desa yang lebih maju.</span></h1>
+     <p className="mt-7 max-w-xl text-[15px] leading-8 text-slate-600 sm:text-[17px]">Satukan administrasi, pelayanan masyarakat, data, dan tata kelola desa dalam platform yang terintegrasi, aman, dan mudah digunakan.</p>
+     <div className="mt-9 flex flex-col gap-3 sm:flex-row"><Link href="/login" className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-blue-700 px-6 text-sm font-semibold text-white shadow-lg shadow-blue-900/15 transition hover:-translate-y-0.5 hover:bg-blue-800">Mulai sekarang <ArrowRight size={17}/></Link><a href="#modul" className="inline-flex h-12 items-center justify-center rounded-xl border border-slate-200 bg-white/90 px-6 text-sm font-semibold text-slate-700 transition hover:border-blue-200 hover:text-blue-800">Jelajahi modul</a></div>
+     <div className="mt-10 flex flex-wrap gap-x-6 gap-y-3 text-xs font-medium text-slate-500"><span className="inline-flex items-center gap-2"><ShieldCheck size={15} className="text-emerald-600"/>Akses terkontrol</span><span className="inline-flex items-center gap-2"><Building2 size={15} className="text-blue-700"/>Multi-desa</span><span className="inline-flex items-center gap-2"><Users size={15} className="text-blue-700"/>Ramah masyarakat</span></div>
+    </div>
+    <div className="relative animate-float"><div className="absolute -inset-8 -z-10 rounded-[3rem] bg-gradient-to-br from-blue-200/70 via-sky-100/40 to-indigo-200/70 blur-3xl"/><div className="rounded-[26px] border border-white/90 bg-white/90 p-3 shadow-[0_30px_90px_-35px_rgba(30,64,175,.32)] backdrop-blur-xl sm:p-5">
+     <div className="flex items-center justify-between border-b border-slate-100 px-2 pb-4"><div className="flex items-center gap-3"><div className="flex size-9 items-center justify-center rounded-xl bg-blue-700 text-white"><Building2 size={18}/></div><div><p className="text-xs font-bold text-slate-900">Ringkasan pemerintahan</p><p className="mt-0.5 text-[10px] text-slate-400">Desa Sukamaju · Contoh dashboard</p></div></div><span className="rounded-full bg-emerald-50 px-3 py-1.5 text-[10px] font-bold text-emerald-700">● Sistem aktif</span></div>
+     <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">{[["Penduduk","4.286","+2,4%"],["Keluarga","1.248","+1,8%"],["Surat aktif","36","12 baru"],["Pengaduan","08","3 prioritas"]].map(([a,b,c],i)=><div key={a} className="rounded-2xl border border-slate-100 bg-slate-50/80 p-3"><div className={`mb-3 flex size-8 items-center justify-center rounded-xl ${i===0?"bg-blue-100 text-blue-700":i===1?"bg-violet-100 text-violet-700":i===2?"bg-amber-100 text-amber-700":"bg-rose-100 text-rose-700"}`}>{i===0?<Users size={16}/>:i===1?<Building2 size={16}/>:i===2?<FileCheck2 size={16}/>:<ShieldCheck size={16}/>}</div><p className="text-[10px] font-medium text-slate-500">{a}</p><p className="mt-1 text-xl font-bold tracking-tight text-slate-900">{b}</p><p className="mt-1 text-[9px] font-semibold text-emerald-600">{c}</p></div>)}</div>
+     <div className="mt-3 grid gap-3 sm:grid-cols-[1.25fr_.75fr]"><div className="rounded-2xl border border-slate-100 p-4"><div className="flex items-center justify-between"><div><p className="text-xs font-bold text-slate-800">Aktivitas pelayanan</p><p className="mt-1 text-[10px] text-slate-400">Permohonan dalam 7 hari</p></div><span className="text-[10px] font-semibold text-blue-700">Minggu ini</span></div><div className="mt-5 flex h-24 items-end gap-2">{[34,52,42,76,58,88,68,100,72,84,60,92].map((v,i)=><div key={i} className="flex-1 rounded-t-md bg-gradient-to-t from-blue-700 to-sky-400 opacity-90" style={{height:`${v}%`}}/>)}</div><div className="mt-3 flex justify-between text-[9px] text-slate-400"><span>Sen</span><span>Rab</span><span>Jum</span><span>Min</span></div></div><div className="rounded-2xl bg-gradient-to-br from-blue-700 to-indigo-800 p-4 text-white"><p className="text-[10px] font-medium text-blue-100">Indeks layanan</p><p className="mt-3 text-3xl font-bold">94.8</p><p className="mt-1 text-[10px] text-blue-100">Kinerja layanan publik</p><div className="mt-5 h-1.5 rounded-full bg-white/20"><div className="h-full w-[94.8%] rounded-full bg-white"/></div><p className="mt-3 text-[9px] text-blue-100">Ilustrasi data untuk pratinjau UI.</p></div></div>
+     <div className="mt-3 flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50 px-3 py-2.5"><span className="text-[10px] font-semibold text-slate-600">Semua layanan dalam satu tempat</span><span className="inline-flex items-center gap-1 text-[10px] font-bold text-blue-700">Lihat ringkasan <ArrowRight size={12}/></span></div>
+    </div></div>
+   </div>
+  </section>
+  <section id="modul" className="border-y border-slate-200/80 bg-white py-20 sm:py-24"><div className="mx-auto max-w-7xl px-5 lg:px-8"><div className="mx-auto max-w-2xl text-center"><p className="text-[11px] font-bold uppercase tracking-[.2em] text-blue-700">Ekosistem terintegrasi</p><h2 className="mt-4 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">Seluruh kebutuhan desa, terhubung.</h2><p className="mt-4 text-sm leading-7 text-slate-500">Modul yang saling terintegrasi membantu perangkat desa bekerja lebih efektif dan masyarakat memperoleh layanan lebih mudah.</p></div><div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{features.map(({icon:Icon,title,text})=><article key={title} className="group rounded-2xl border border-slate-200/80 bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-[0_18px_50px_-24px_rgba(30,64,175,.25)]"><span className="flex size-12 items-center justify-center rounded-2xl bg-blue-50 text-blue-700 transition duration-300 group-hover:scale-105 group-hover:bg-blue-700 group-hover:text-white"><Icon size={22}/></span><h3 className="mt-5 text-[15px] font-bold text-slate-900">{title}</h3><p className="mt-2 text-[13px] leading-6 text-slate-500">{text}</p></article>)}</div></div></section>
+  <section id="keamanan" className="mx-auto max-w-7xl px-5 py-20 lg:px-8"><div className="grid gap-10 rounded-[28px] bg-[#101c32] p-8 text-white sm:p-12 lg:grid-cols-[1fr_.8fr] lg:items-center"><div><p className="text-[11px] font-bold uppercase tracking-[.2em] text-blue-300">Keamanan dan kepercayaan</p><h2 className="mt-4 max-w-xl text-3xl font-bold leading-tight tracking-tight sm:text-4xl">Fondasi yang aman untuk data dan layanan publik.</h2><p className="mt-4 max-w-xl text-sm leading-7 text-slate-300">Pemisahan data antar desa, pengaturan hak akses, dan jejak aktivitas menjadi bagian dari rancangan sistem sejak awal.</p><Link href="/dashboard" className="mt-7 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-slate-900 transition hover:bg-blue-50">Jelajahi workspace <ArrowRight size={16}/></Link></div><div className="grid gap-3 sm:grid-cols-2">{highlights.map(item=><div key={item} className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[.04] p-4"><CheckCircle2 size={17} className="shrink-0 text-emerald-300"/><span className="text-xs font-semibold text-slate-200">{item}</span></div>)}</div></div></section>
+  <footer className="border-t border-slate-200 bg-white"><div className="mx-auto flex max-w-7xl flex-col gap-3 px-5 py-8 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between lg:px-8"><div className="flex items-center gap-2"><Building2 size={16} className="text-blue-700"/><span className="font-bold text-slate-800">SatuDesa</span><span>© {new Date().getFullYear()}</span></div><span>Teknologi untuk pelayanan publik yang lebih baik.</span></div></footer>
+ </main>;
 }
