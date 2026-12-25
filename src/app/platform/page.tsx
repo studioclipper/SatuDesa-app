@@ -1,0 +1,1 @@
+import {requireRole} from "@/lib/auth/server";import {PortalWorkspace} from "@/components/portal/portal-workspace";export default async function PlatformPage(){const context=await requireRole(["platform_admin"]);return <PortalWorkspace context={context}/>;}
