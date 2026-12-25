@@ -1,5 +1,5 @@
 begin;
-select plan(31);
+select plan(33);
 
 select has_table('public', 'villages', 'villages table exists');
 select has_table('public', 'profiles', 'profiles table exists');
