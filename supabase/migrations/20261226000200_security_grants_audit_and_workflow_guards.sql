@@ -71,11 +71,12 @@ for all to authenticated
 using (
   (select app_private.has_village_role(village_id, array['village_admin']::public.village_role[]))
   and user_id <> (select auth.uid())
+  and role in ('operator','hamlet_head','rt_rw','citizen')
 )
 with check (
   (select app_private.has_village_role(village_id, array['village_admin']::public.village_role[]))
   and user_id <> (select auth.uid())
-  and role <> 'village_admin'::public.village_role
+  and role in ('operator','hamlet_head','rt_rw','citizen')
 );
 
 -- Village creation and global village maintenance are platform-admin operations.
