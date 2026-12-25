@@ -68,11 +68,13 @@ with check ((select app_private.is_platform_admin()));
 
 create policy memberships_manage_village_admin_limited on public.village_memberships
 for all to authenticated
-using ((select app_private.has_village_role(
-  village_id, array['village_admin']::public.village_role[]
-)))
+using (
+  (select app_private.has_village_role(village_id, array['village_admin']::public.village_role[]))
+  and user_id <> (select auth.uid())
+)
 with check (
   (select app_private.has_village_role(village_id, array['village_admin']::public.village_role[]))
+  and user_id <> (select auth.uid())
   and role <> 'village_admin'::public.village_role
 );
 
@@ -135,6 +137,21 @@ begin
     or new.description is distinct from old.description
     or new.reference_number is distinct from old.reference_number then
     raise exception 'Core request details are immutable after submission';
+  end if;
+
+  if new.assigned_to is distinct from old.assigned_to then
+    if not app_private.is_platform_admin()
+      and not app_private.has_role(new.village_id, array['village_admin','village_secretary','operator']) then
+      raise exception 'Role cannot assign this request';
+    end if;
+    if new.assigned_to is not null and not exists (
+      select 1 from public.village_memberships vm
+      where vm.village_id = new.village_id
+        and vm.user_id = new.assigned_to
+        and vm.is_active
+    ) then
+      raise exception 'Assigned user must be an active member of the same village';
+    end if;
   end if;
 
   if new.status is distinct from old.status then
