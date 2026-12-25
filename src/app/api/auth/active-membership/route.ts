@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { z } from "zod";
+import { roleHomes, type AppRole } from "@/lib/auth/roles";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 const schema = z.object({ membershipId: z.string().uuid() });
@@ -17,7 +18,7 @@ export async function POST(request: Request) {
 
   const { data: membership, error } = await db
     .from("village_memberships")
-    .select("id")
+    .select("id,role")
     .eq("id", parsed.data.membershipId)
     .eq("user_id", user.id)
     .eq("is_active", true)
@@ -36,5 +37,5 @@ export async function POST(request: Request) {
     maxAge: 60 * 60 * 24 * 30,
   });
 
-  return NextResponse.json({ ok: true });
+  return NextResponse.json({ ok: true, nextPath: roleHomes[membership.role as AppRole] });
 }
