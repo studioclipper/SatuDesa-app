@@ -1,5 +1,5 @@
 begin;
-select plan(36);
+select plan(37);
 
 select has_table('public', 'villages', 'villages table exists');
 select has_table('public', 'profiles', 'profiles table exists');
@@ -50,6 +50,12 @@ select ok(not exists (
   select 1 from pg_default_acl d cross join lateral aclexplode(d.defaclacl) a
   where d.defaclrole = 'postgres'::regrole and d.defaclobjtype = 'f' and a.grantee = 0
 ), 'new functions created by postgres do not inherit PUBLIC execute');
+select ok(not exists (
+  select 1 from pg_default_acl d cross join lateral aclexplode(d.defaclacl) a
+  where d.defaclrole = 'postgres'::regrole and d.defaclnamespace = 'public'::regnamespace
+    and d.defaclobjtype = 'f' and a.grantee in ('anon'::regrole, 'authenticated'::regrole)
+), 'new public functions do not inherit anonymous or authenticated execute grants');
+
 
 
 select * from finish();
