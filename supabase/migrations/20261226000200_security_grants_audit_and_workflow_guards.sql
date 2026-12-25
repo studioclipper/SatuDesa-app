@@ -245,5 +245,27 @@ create index if not exists service_approvals_request_created_idx
 create index if not exists documents_village_created_idx
   on public.documents(village_id, created_at desc);
 
+-- Keep signup profile creation inside the trusted auth.users trigger.
+-- The registration endpoint does not perform an INSERT/UPSERT with the public key.
+create or replace function public.handle_new_user_profile()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $
+begin
+  insert into public.profiles(id, full_name, phone)
+  values (
+    new.id,
+    coalesce(new.raw_user_meta_data ->> 'full_name', split_part(new.email, '@', 1)),
+    nullif(new.raw_user_meta_data ->> 'phone', '')
+  )
+  on conflict (id) do update
+    set full_name = excluded.full_name,
+        phone = coalesce(excluded.phone, public.profiles.phone);
+  return new;
+end;
+$;
+
 -- The auth.users profile trigger is intentionally callable only as a trigger.
 revoke all on function public.handle_new_user_profile() from public, anon, authenticated;
