@@ -1,0 +1,2 @@
+import {notFound,redirect} from "next/navigation";import {requireSession} from "@/lib/auth/server";import {roleHomes,roles} from "@/lib/auth/roles";import {PortalWorkspace} from "@/components/portal/portal-workspace";
+export default async function Portal({params}:{params:Promise<{portal:string}>}){const {portal}=await params;const c=await requireSession();if(portal==="dashboard")redirect(roleHomes[c.role]);const role=roles.find(r=>r!=="platform_admin"&&roleHomes[r].slice(1)===portal);if(!role||role!==c.role)return notFound();return <PortalWorkspace context={c}/>;}

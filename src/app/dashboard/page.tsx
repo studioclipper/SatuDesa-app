@@ -1,3 +1,1 @@
-import { DashboardWorkspace } from "@/components/dashboard/dashboard-workspace";
-export const metadata = { title: "Dashboard" };
-export default function DashboardPage() { return <DashboardWorkspace />; }
+import {redirect} from "next/navigation";import {requireSession} from "@/lib/auth/server";import {roleHomes} from "@/lib/auth/roles";export default async function Dashboard(){const c=await requireSession();redirect(roleHomes[c.role]);}
