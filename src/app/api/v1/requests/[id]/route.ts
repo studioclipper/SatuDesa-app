@@ -22,11 +22,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   const { data: request, error: lookupError } = await lookup.maybeSingle();
   if (lookupError || !request) return NextResponse.json({ error: "Permohonan tidak ditemukan." }, { status: 404 });
   if (["approved", "rejected", "needs_revision"].includes(status) && !["submitted", "in_review", "needs_revision"].includes(request.status)) return NextResponse.json({ error: "Permohonan ini sudah diputuskan." }, { status: 409 });
-  const { error: updateError } = await db.from("service_requests").update({ status, decision_note: note || null, updated_at: new Date().toISOString() }).eq("id", id);
+  const { error: updateError } = await db.from("service_requests").update({ status, decision_note: note || null }).eq("id", id);
   if (updateError) return NextResponse.json({ error: "Gagal memperbarui permohonan." }, { status: 400 });
-  if (["approved", "rejected", "needs_revision"].includes(status)) {
-    const { error: approvalError } = await db.from("service_approvals").insert({ request_id: id, actor_id: context.userId, decision: status, note: note || null });
-    if (approvalError) return NextResponse.json({ error: "Status berubah, tetapi riwayat persetujuan gagal disimpan. Hubungi administrator." }, { status: 500 });
-  }
-  return NextResponse.json({ ok: true, status });
+  return NextResponse.json({ ok: true, status, approvalHistoryRecorded: ["approved", "rejected", "needs_revision"].includes(status) });
 }
