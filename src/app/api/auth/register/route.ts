@@ -19,20 +19,11 @@ export async function POST(req: Request) {
     email: parsed.data.email,
     password: parsed.data.password,
     options: {
-      data: { full_name: parsed.data.fullName },
+      data: { full_name: parsed.data.fullName, phone: parsed.data.phone || null },
       emailRedirectTo: new URL("/auth/callback", appUrl).toString(),
     },
   });
   if (error) return NextResponse.json({ error: "Pendaftaran tidak dapat diproses. Periksa email atau hubungi administrator." }, { status: 400 });
-
-  if (data.user) {
-    const { error: profileError } = await db.from("profiles").upsert({
-      id: data.user.id,
-      full_name: parsed.data.fullName,
-      phone: parsed.data.phone || null,
-    });
-    if (profileError) return NextResponse.json({ error: "Akun dibuat, tetapi profil belum tersimpan. Hubungi administrator sebelum mencoba mendaftar ulang." }, { status: 500 });
-  }
 
   return NextResponse.json({ ok: true, confirmationRequired: !data.session, accessApprovalRequired: true });
 }
