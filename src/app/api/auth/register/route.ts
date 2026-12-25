@@ -14,10 +14,14 @@ export async function POST(req: Request) {
   if (!parsed.success) return NextResponse.json({ error: "Periksa kembali data pendaftaran. Kata sandi minimal 8 karakter." }, { status: 400 });
 
   const db = await createSupabaseServerClient();
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL || new URL(req.url).origin;
   const { data, error } = await db.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
-    options: { data: { full_name: parsed.data.fullName } },
+    options: {
+      data: { full_name: parsed.data.fullName },
+      emailRedirectTo: new URL("/auth/callback", appUrl).toString(),
+    },
   });
   if (error) return NextResponse.json({ error: "Pendaftaran tidak dapat diproses. Periksa email atau hubungi administrator." }, { status: 400 });
 
