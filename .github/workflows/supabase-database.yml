@@ -1,0 +1,41 @@
+name: Supabase Database Validation
+
+on:
+  pull_request:
+    paths:
+      - "supabase/**"
+      - ".github/workflows/supabase-database.yml"
+  push:
+    branches: [main]
+    paths:
+      - "supabase/**"
+      - ".github/workflows/supabase-database.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  migrations:
+    name: Migration, RLS and pgTAP checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Supabase CLI v2 maintenance line
+        uses: supabase/setup-cli@v3
+        with:
+          version: v2.stable
+
+      - name: Start local Supabase stack
+        run: supabase start
+
+      - name: Rebuild database from committed migrations
+        run: supabase db reset
+
+      - name: Run database security tests
+        run: supabase test db
+
+      - name: Lint database schema and functions
+        run: supabase db lint --local --fail-on error
