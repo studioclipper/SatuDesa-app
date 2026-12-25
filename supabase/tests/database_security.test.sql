@@ -1,5 +1,5 @@
 begin;
-select plan(33);
+select plan(36);
 
 select has_table('public', 'villages', 'villages table exists');
 select has_table('public', 'profiles', 'profiles table exists');
@@ -36,6 +36,21 @@ select ok(not has_table_privilege('authenticated', 'public.service_approvals', '
 select ok(not has_column_privilege('authenticated', 'public.residents', 'nik_encrypted', 'SELECT'), 'encrypted NIK is not readable through authenticated Data API');
 select ok(not has_function_privilege('anon', 'public.handle_new_user_profile()', 'EXECUTE'), 'auth profile trigger function is not an exposed RPC');
 select ok(not has_function_privilege('authenticated', 'public.guard_service_request_update()', 'EXECUTE'), 'request guard trigger function is not an exposed RPC');
+select ok(not exists (
+  select 1 from pg_default_acl d cross join lateral aclexplode(d.defaclacl) a
+  where d.defaclrole = 'postgres'::regrole and d.defaclnamespace = 'public'::regnamespace
+    and d.defaclobjtype = 'r' and a.grantee in ('anon'::regrole, 'authenticated'::regrole)
+), 'new public tables do not inherit client API grants');
+select ok(not exists (
+  select 1 from pg_default_acl d cross join lateral aclexplode(d.defaclacl) a
+  where d.defaclrole = 'postgres'::regrole and d.defaclnamespace = 'public'::regnamespace
+    and d.defaclobjtype = 'S' and a.grantee in ('anon'::regrole, 'authenticated'::regrole)
+), 'new public sequences do not inherit client API grants');
+select ok(not exists (
+  select 1 from pg_default_acl d cross join lateral aclexplode(d.defaclacl) a
+  where d.defaclrole = 'postgres'::regrole and d.defaclobjtype = 'f' and a.grantee = 0
+), 'new functions created by postgres do not inherit PUBLIC execute');
+
 
 select * from finish();
 rollback;
