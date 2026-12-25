@@ -1,0 +1,1 @@
+import {NextResponse} from "next/server";import {createSupabaseServerClient} from "@/lib/supabase/server";export async function POST(){const db=await createSupabaseServerClient();await db.auth.signOut();return NextResponse.json({ok:true});}
