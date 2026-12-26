@@ -7,7 +7,7 @@ import { encryptNik, hashNik } from "@/lib/security/nik";
 
 const schema = z.object({
   fullName: z.string().trim().min(2).max(120),
-  nik: z.string().trim().regex(/^\\d{16}$/),
+  nik: z.string().trim().regex(/^\d{16}$/),
   email: z.string().trim().email().max(254),
   phone: z.string().trim().min(8).max(20),
   address: z.string().trim().min(5).max(500),
