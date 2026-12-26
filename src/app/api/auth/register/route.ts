@@ -53,9 +53,11 @@ export async function POST(req: Request) {
     const admin = createClient(url, serviceKey, {
       auth: { autoRefreshToken: false, persistSession: false },
     });
+    // Pin profile operations to the schema exposed by the SatuDesa Supabase Data API.
+    const publicDb = admin.schema("public");
 
     stage = "duplicate_nik_check";
-    const { data: existing, error: lookupError } = await admin
+    const { data: existing, error: lookupError } = await publicDb
       .from("profiles")
       .select("id")
       .eq("nik_lookup_hash", lookupHash)
@@ -99,7 +101,7 @@ export async function POST(req: Request) {
     const encryptedNik = encryptNik(input.nik);
 
     stage = "profile_upsert";
-    const { error: profileError } = await admin.from("profiles").upsert(
+    const { error: profileError } = await publicDb.from("profiles").upsert(
       {
         id: data.user.id,
         full_name: input.fullName,
