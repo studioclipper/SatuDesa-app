@@ -7,9 +7,17 @@ const NIK_PATTERN = /^\d{16}$/;
 
 function getEncryptionKey(): Buffer {
   const encoded = process.env.NIK_ENCRYPTION_KEY;
-  if (!encoded) throw new Error("NIK_ENCRYPTION_KEY belum dikonfigurasi.");
+  if (!encoded) {
+    throw Object.assign(new Error("NIK_ENCRYPTION_KEY belum dikonfigurasi."), {
+      code: "NIK_ENCRYPTION_KEY_MISSING",
+    });
+  }
   const key = Buffer.from(encoded, "base64");
-  if (key.length !== KEY_BYTES) throw new Error("NIK_ENCRYPTION_KEY harus berupa 32 byte dalam format base64.");
+  if (key.length !== KEY_BYTES) {
+    throw Object.assign(new Error("NIK_ENCRYPTION_KEY harus berupa 32 byte dalam format base64."), {
+      code: "NIK_ENCRYPTION_KEY_INVALID_LENGTH",
+    });
+  }
   return key;
 }
 
