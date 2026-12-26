@@ -1,5 +1,5 @@
 begin;
-select plan(40);
+select plan(43);
 
 select has_table('public', 'villages', 'villages table exists');
 select has_table('public', 'profiles', 'profiles table exists');
@@ -33,7 +33,7 @@ select ok(not has_table_privilege('anon', 'public.villages', 'SELECT'), 'anonymo
 select ok(not has_table_privilege('anon', 'public.service_requests', 'INSERT'), 'anonymous users cannot create requests');
 select ok(has_table_privilege('authenticated', 'public.villages', 'SELECT'), 'authenticated users have the explicitly granted village read privilege');
 select ok(not has_table_privilege('authenticated', 'public.service_approvals', 'INSERT'), 'approval history cannot be written directly by API users');
-select ok(not has_column_privilege('authenticated', 'public.residents', 'nik_encrypted', 'SELECT'), 'encrypted NIK is not readable through authenticated Data API');
+select ok(not has_column_privilege('authenticated', 'public.residents', 'nik_encrypted', 'SELECT'), 'encrypted resident NIK is not readable through authenticated Data API');
 select ok(not has_function_privilege('anon', 'public.handle_new_user_profile()', 'EXECUTE'), 'auth profile trigger function is not an exposed RPC');
 select ok(not has_function_privilege('authenticated', 'public.guard_service_request_update()', 'EXECUTE'), 'request guard trigger function is not an exposed RPC');
 select ok(not exists (
@@ -56,19 +56,21 @@ select ok(not exists (
     and d.defaclobjtype = 'f' and a.grantee in ('anon'::regrole, 'authenticated'::regrole)
 ), 'new public functions do not inherit anonymous or authenticated execute grants');
 
-
-
 select ok(not coalesce(has_function_privilege('anon', to_regprocedure('public.rls_auto_enable()'), 'EXECUTE'), false), 'Supabase RLS event helper is not exposed to anonymous RPC calls');
 select ok(not coalesce(has_function_privilege('authenticated', to_regprocedure('public.rls_auto_enable()'), 'EXECUTE'), false), 'Supabase RLS event helper is not exposed to authenticated RPC calls');
 select is((
   select count(*)::int from (
-    select tablename, cmd
-    from pg_policies
+    select tablename, cmd from pg_policies
     where schemaname = 'public' and roles = array['authenticated']::name[]
-    group by tablename, cmd
-    having count(*) > 1
+    group by tablename, cmd having count(*) > 1
   ) duplicate_policies
 ), 0, 'public tables have no duplicate permissive policies for authenticated users');
+
+select has_column('public', 'profiles', 'nik_encrypted', 'profiles stores encrypted NIK');
+select has_column('public', 'profiles', 'nik_lookup_hash', 'profiles stores keyed NIK lookup digest');
+select ok(not has_column_privilege('authenticated', 'public.profiles', 'nik_encrypted', 'SELECT')
+  and not has_column_privilege('authenticated', 'public.profiles', 'nik_lookup_hash', 'SELECT'),
+  'authenticated Data API cannot read encrypted NIK or lookup digest');
 
 select * from finish();
 rollback;
