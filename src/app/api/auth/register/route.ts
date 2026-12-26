@@ -3,7 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { randomBytes } from "node:crypto";
 import { z } from "zod";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { encryptNik, hashNik, maskNik } from "@/lib/security/nik";
+import { encryptNik, hashNik } from "@/lib/security/nik";
 
 const schema = z.object({
   fullName: z.string().trim().min(2).max(120),
