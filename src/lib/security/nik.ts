@@ -1,6 +1,6 @@
 import "server-only";
 
-import { createCipheriv, randomBytes } from "node:crypto";
+import { createCipheriv, createHmac, randomBytes } from "node:crypto";
 
 const KEY_BYTES = 32;
 const NIK_PATTERN = /^\d{16}$/;
@@ -20,16 +20,20 @@ export function validateNik(value: string): string {
 }
 
 export function maskNik(value: string): string {
-  const nik = validateNik(value);
-  return "*".repeat(12) + nik.slice(-4);
+  return "*".repeat(12) + validateNik(value).slice(-4);
+}
+
+export function hashNik(value: string): string {
+  return createHmac("sha256", getEncryptionKey())
+    .update("satudesa:nik-lookup:v1:")
+    .update(validateNik(value))
+    .digest("hex");
 }
 
 /** AES-256-GCM envelope: v1.<iv>.<auth-tag>.<ciphertext>, base64url segments. */
 export function encryptNik(value: string): string {
-  const nik = validateNik(value);
   const iv = randomBytes(12);
   const cipher = createCipheriv("aes-256-gcm", getEncryptionKey(), iv);
-  const ciphertext = Buffer.concat([cipher.update(nik, "utf8"), cipher.final()]);
-  const tag = cipher.getAuthTag();
-  return ["v1", iv.toString("base64url"), tag.toString("base64url"), ciphertext.toString("base64url")].join(".");
+  const ciphertext = Buffer.concat([cipher.update(validateNik(value), "utf8"), cipher.final()]);
+  return ["v1", iv.toString("base64url"), cipher.getAuthTag().toString("base64url"), ciphertext.toString("base64url")].join(".");
 }
