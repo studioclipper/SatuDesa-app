@@ -3,187 +3,116 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { randomBytes } from "node:crypto";
 import { z } from "zod";
 import { encryptNik, hashNik } from "@/lib/security/nik";
+import { normalizeIndonesianPhone, startSmsVerification } from "@/lib/auth/twilio-verify";
 
 const schema = z.object({
   fullName: z.string().trim().min(2).max(120),
   nik: z.string().trim().regex(/^\d{16}$/),
   email: z.string().trim().email().max(254),
-  phone: z.string().trim().min(8).max(20),
+  phone: z.string().trim().min(8).max(24),
   address: z.string().trim().min(5).max(500),
 });
 
-function logRegisterFailure(stage: string, error: unknown, supabaseHost: string) {
-  // Only log bounded metadata. Never log form values, tokens, keys, or provider messages.
-  const candidate =
-    typeof error === "object" && error !== null
-      ? (error as { name?: unknown; code?: unknown; status?: unknown })
-      : null;
-  const errorName =
-    typeof candidate?.name === "string" && /^[A-Za-z0-9_.-]{1,80}$/.test(candidate.name)
-      ? candidate.name
-      : "UnknownError";
-  const errorCode =
-    typeof candidate?.code === "string" && /^[A-Za-z0-9_.-]{1,64}$/.test(candidate.code)
-      ? candidate.code
-      : undefined;
-
+function logFailure(stage: string, error: unknown, supabaseHost: string) {
+  const candidate = typeof error === "object" && error !== null
+    ? error as { name?: unknown; code?: unknown; status?: unknown }
+    : null;
   console.error("[auth/register] failed", {
     stage,
     supabaseHost,
-    errorName,
-    errorCode,
-    status:
-      typeof candidate?.status === "number" && Number.isInteger(candidate.status)
-        ? candidate.status
-        : undefined,
+    errorName: typeof candidate?.name === "string" ? candidate.name.slice(0, 80) : "UnknownError",
+    errorCode: typeof candidate?.code === "string" ? candidate.code.slice(0, 64) : undefined,
+    status: typeof candidate?.status === "number" ? candidate.status : undefined,
   });
 }
 
 export async function POST(req: Request) {
-  const body = await req.json().catch(() => null);
-  const parsed = schema.safeParse(body);
+  const parsed = schema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {
-    return NextResponse.json(
-      { error: "Periksa kembali nama, NIK 16 digit, email, nomor HP, dan alamat." },
-      { status: 400 },
-    );
+    return NextResponse.json({ error: "Periksa nama, NIK 16 digit, email, nomor HP, dan alamat." }, { status: 400 });
   }
 
-  // Keep Auth and Data API pinned to the same Supabase project for this deployment.
   const projectRef = process.env.SUPABASE_PROJECT_REF?.trim();
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  if (!projectRef || !/^[a-z0-9]{20}$/.test(projectRef) || !serviceKey || !publishableKey) {
-    console.error("[auth/register] configuration invalid", {
-      projectRefPresent: Boolean(projectRef),
-      projectRefFormatValid: Boolean(projectRef && /^[a-z0-9]{20}$/.test(projectRef)),
-      serviceRoleKeyPresent: Boolean(serviceKey),
-      publishableKeyPresent: Boolean(publishableKey),
-    });
-    return NextResponse.json(
-      { error: "Layanan pendaftaran belum dikonfigurasi." },
-      { status: 503 },
-    );
+  if (!projectRef || !/^[a-z0-9]{20}$/.test(projectRef) || !serviceKey) {
+    return NextResponse.json({ error: "Layanan pendaftaran belum dikonfigurasi." }, { status: 503 });
+  }
+
+  let phone: string;
+  try {
+    phone = normalizeIndonesianPhone(parsed.data.phone);
+  } catch {
+    return NextResponse.json({ error: "Nomor HP tidak valid. Gunakan format 08xxxxxxxxxx atau +628xxxxxxxxxx." }, { status: 400 });
   }
 
   const url = `https://${projectRef}.supabase.co`;
-  const supabaseHost = new URL(url).host;
-  let stage = "nik_hash";
-  // The service-role client uses the default public schema. The explicit any here
-  // is limited to this server-side table access because generated DB types are absent.
-  let adminClient: SupabaseClient | null = null;
-  let createdAuthUserId: string | null = null;
+  const host = new URL(url).host;
+  const admin = createClient(url, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } });
+  let createdUserId: string | null = null;
+  let stage = "duplicate_check";
 
   try {
-    const input = parsed.data;
-    const lookupHash = hashNik(input.nik);
-
-    stage = "admin_client";
-    adminClient = createClient(url, serviceKey, {
-      auth: { autoRefreshToken: false, persistSession: false },
-    });
-
-    stage = "duplicate_nik_check";
-    const { data: existing, error: lookupError } = await adminClient
-      .from("profiles")
-      .select("id")
-      .eq("nik_lookup_hash", lookupHash)
-      .maybeSingle();
-
-    if (lookupError) {
-      logRegisterFailure(stage, lookupError, supabaseHost);
-      return NextResponse.json(
-        { error: "Layanan pendaftaran sedang bermasalah. Silakan coba kembali." },
-        { status: 503 },
-      );
-    }
-    if (existing) {
-      return NextResponse.json(
-        { error: "Pendaftaran tidak dapat diproses. Periksa data atau hubungi administrator." },
-        { status: 400 },
-      );
+    const lookupHash = hashNik(parsed.data.nik);
+    const { data: existingNik, error: nikError } = await admin.from("profiles")
+      .select("id").eq("nik_lookup_hash", lookupHash).maybeSingle();
+    if (nikError) throw nikError;
+    const { data: existingPhone, error: phoneError } = await admin.from("profiles")
+      .select("id").eq("phone", phone).maybeSingle();
+    if (phoneError) throw phoneError;
+    if (existingNik || existingPhone) {
+      return NextResponse.json({ error: "NIK atau nomor HP sudah terdaftar." }, { status: 409 });
     }
 
-    stage = "auth_client";
-    const authClient = createClient(url, publishableKey, {
-      auth: { autoRefreshToken: false, persistSession: false },
-    });
-    // Use the exact host that received the registration request on Vercel.
-    // This supports production aliases and preview deployments without ever
-    // falling back to localhost for a deployed application.
-    const requestOrigin = new URL(req.url).origin;
-    const configuredAppUrl = process.env.NEXT_PUBLIC_APP_URL?.trim();
-    const appUrl = process.env.VERCEL_ENV
-      ? requestOrigin
-      : configuredAppUrl || requestOrigin;
+    stage = "create_auth_user";
     const temporaryPassword = randomBytes(48).toString("base64url");
-
-    stage = "auth_signup";
-    const { data, error } = await authClient.auth.signUp({
-      email: input.email,
+    const { data: created, error: createError } = await admin.auth.admin.createUser({
+      email: parsed.data.email,
       password: temporaryPassword,
-      options: {
-        data: { full_name: input.fullName, phone: input.phone, address: input.address },
-        emailRedirectTo: new URL("/auth/callback?next=/auth/set-password", appUrl).toString(),
+      email_confirm: true,
+      user_metadata: {
+        full_name: parsed.data.fullName,
+        phone,
+        address: parsed.data.address,
+        registration_phone_verified: false,
       },
     });
-
-    // Supabase can return an obfuscated user with no identities for an existing email.
-    // Never attach submitted profile or NIK data to an existing account.
-    if (error || !data.user || data.user.identities?.length === 0) {
-      if (error || !data.user) {
-        logRegisterFailure(stage, error ?? new Error("Auth signup returned no user"), supabaseHost);
-      }
-      return NextResponse.json(
-        { error: "Pendaftaran tidak dapat diproses. Periksa email atau hubungi administrator." },
-        { status: 400 },
-      );
+    if (createError || !created.user) {
+      if (createError) throw createError;
+      throw new Error("AUTH_USER_NOT_CREATED");
     }
-    createdAuthUserId = data.user.id;
+    createdUserId = created.user.id;
 
-    stage = "nik_encryption";
-    const encryptedNik = encryptNik(input.nik);
-
-    stage = "profile_upsert";
-    const { error: profileError } = await adminClient.from("profiles").upsert(
-      {
-        id: createdAuthUserId,
-        full_name: input.fullName,
-        phone: input.phone,
-        address: input.address,
-        nik_encrypted: encryptedNik,
-        nik_lookup_hash: lookupHash,
-      },
-      { onConflict: "id" },
-    );
+    stage = "save_profile";
+    const { error: profileError } = await admin.from("profiles").upsert({
+      id: createdUserId,
+      full_name: parsed.data.fullName,
+      phone,
+      address: parsed.data.address,
+      nik_encrypted: encryptNik(parsed.data.nik),
+      nik_lookup_hash: lookupHash,
+    }, { onConflict: "id" });
     if (profileError) throw profileError;
+
+    stage = "send_sms";
+    await startSmsVerification(phone);
 
     return NextResponse.json({
       ok: true,
-      confirmationRequired: !data.session,
-      message: "Periksa email untuk verifikasi. Setelah tautan dibuka, buat password akun Anda.",
+      phone: `${phone.slice(0, 5)}••••${phone.slice(-3)}`,
+      message: "Kode verifikasi dikirim melalui SMS.",
     });
   } catch (error) {
-    logRegisterFailure(stage, error, supabaseHost);
-
-    // Roll back Auth if encryption or profile persistence fails after signup.
-    if (createdAuthUserId && adminClient) {
-      try {
-        const { error: rollbackError } = await adminClient.auth.admin.deleteUser(createdAuthUserId);
-        if (rollbackError) logRegisterFailure("auth_rollback", rollbackError, supabaseHost);
-      } catch (rollbackError) {
-        logRegisterFailure("auth_rollback", rollbackError, supabaseHost);
-      }
+    logFailure(stage, error, host);
+    if (createdUserId) {
+      await admin.auth.admin.deleteUser(createdUserId).catch(() => undefined);
     }
-
-    return NextResponse.json(
-      {
-        error:
-          stage === "profile_upsert"
-            ? "Pendaftaran gagal disimpan dengan aman. Silakan coba kembali."
-            : "Pendaftaran tidak dapat diproses. Periksa data atau hubungi administrator.",
-      },
-      { status: stage === "profile_upsert" ? 503 : 500 },
-    );
+    const candidate = error as { message?: string; status?: number };
+    if (candidate?.message === "TWILIO_CONFIGURATION_MISSING") {
+      return NextResponse.json({ error: "Layanan SMS belum dikonfigurasi. Tambahkan kredensial Twilio di Vercel." }, { status: 503 });
+    }
+    if (stage === "send_sms") {
+      return NextResponse.json({ error: "SMS OTP gagal dikirim. Periksa konfigurasi Twilio dan nomor tujuan." }, { status: 502 });
+    }
+    return NextResponse.json({ error: "Pendaftaran tidak dapat diproses. Periksa email atau hubungi administrator." }, { status: 400 });
   }
 }
