@@ -6,7 +6,7 @@ import { encryptNik, hashNik } from "@/lib/security/nik";
 
 const schema = z.object({
   fullName: z.string().trim().min(2).max(120),
-  nik: z.string().trim().regex(/^\\d{16}$/),
+  nik: z.string().trim().regex(/^\d{16}$/),
   email: z.string().trim().email().max(254),
   phone: z.string().trim().min(8).max(20),
   address: z.string().trim().min(5).max(500),
@@ -160,8 +160,12 @@ export async function POST(req: Request) {
 
     // Roll back Auth if encryption or profile persistence fails after signup.
     if (createdAuthUserId && adminClient) {
-      const { error: rollbackError } = await adminClient.auth.admin.deleteUser(createdAuthUserId);
-      if (rollbackError) logRegisterFailure("auth_rollback", rollbackError, supabaseHost);
+      try {
+        const { error: rollbackError } = await adminClient.auth.admin.deleteUser(createdAuthUserId);
+        if (rollbackError) logRegisterFailure("auth_rollback", rollbackError, supabaseHost);
+      } catch (rollbackError) {
+        logRegisterFailure("auth_rollback", rollbackError, supabaseHost);
+      }
     }
 
     return NextResponse.json(
