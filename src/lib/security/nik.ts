@@ -6,10 +6,32 @@ const KEY_BYTES = 32;
 const NIK_PATTERN = /^\d{16}$/;
 
 function getEncryptionKey(): Buffer {
-  const encoded = process.env.NIK_ENCRYPTION_KEY;
-  if (!encoded) throw new Error("NIK_ENCRYPTION_KEY belum dikonfigurasi.");
-  const key = Buffer.from(encoded, "base64");
-  if (key.length !== KEY_BYTES) throw new Error("NIK_ENCRYPTION_KEY harus berupa 32 byte dalam format base64.");
+  const encoded = process.env.NIK_ENCRYPTION_KEY?.trim();
+  if (!encoded) {
+    throw Object.assign(new Error("NIK_ENCRYPTION_KEY belum dikonfigurasi."), {
+      code: "NIK_ENCRYPTION_KEY_MISSING",
+    });
+  }
+
+  // Accept a 32-byte key encoded as 64 hexadecimal characters.
+  if (/^[0-9a-fA-F]{64}$/.test(encoded)) {
+    return Buffer.from(encoded, "hex");
+  }
+
+  // Also accept standard Base64 and URL-safe Base64 (with optional padding).
+  const base64 = encoded.replace(/-/g, "+").replace(/_/g, "/");
+  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(base64)) {
+    throw Object.assign(new Error("NIK_ENCRYPTION_KEY harus berupa 64 karakter hex atau Base64."), {
+      code: "NIK_ENCRYPTION_KEY_INVALID_FORMAT",
+    });
+  }
+
+  const key = Buffer.from(base64, "base64");
+  if (key.length !== KEY_BYTES) {
+    throw Object.assign(new Error("NIK_ENCRYPTION_KEY harus menghasilkan tepat 32 byte."), {
+      code: "NIK_ENCRYPTION_KEY_INVALID_LENGTH",
+    });
+  }
   return key;
 }
 
