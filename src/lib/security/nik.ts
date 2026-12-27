@@ -3,7 +3,7 @@ import "server-only";
 import { createCipheriv, createHmac, randomBytes } from "node:crypto";
 
 const KEY_BYTES = 32;
-const NIK_PATTERN = /^\\d{16}$/;
+const NIK_PATTERN = /^\d{16}$/;
 
 function invalidKey(message: string, code: string): Error {
   return Object.assign(new Error(message), { code });
@@ -60,7 +60,7 @@ function getEncryptionKey(): Buffer {
 }
 
 export function validateNik(value: string): string {
-  const normalized = value.replace(/\\s/g, "");
+  const normalized = value.replace(/\s/g, "");
   if (!NIK_PATTERN.test(normalized)) throw new Error("NIK harus terdiri dari 16 digit.");
   return normalized;
 }
