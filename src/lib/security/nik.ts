@@ -3,40 +3,64 @@ import "server-only";
 import { createCipheriv, createHmac, randomBytes } from "node:crypto";
 
 const KEY_BYTES = 32;
-const NIK_PATTERN = /^\d{16}$/;
+const NIK_PATTERN = /^\\d{16}$/;
+
+function invalidKey(message: string, code: string): Error {
+  return Object.assign(new Error(message), { code });
+}
 
 function getEncryptionKey(): Buffer {
   const encoded = process.env.NIK_ENCRYPTION_KEY?.trim();
   if (!encoded) {
-    throw Object.assign(new Error("NIK_ENCRYPTION_KEY belum dikonfigurasi."), {
-      code: "NIK_ENCRYPTION_KEY_MISSING",
-    });
+    throw invalidKey("NIK_ENCRYPTION_KEY belum dikonfigurasi.", "NIK_ENCRYPTION_KEY_MISSING");
   }
 
-  // Accept a 32-byte key encoded as 64 hexadecimal characters.
   if (/^[0-9a-fA-F]{64}$/.test(encoded)) {
     return Buffer.from(encoded, "hex");
   }
 
-  // Also accept standard Base64 and URL-safe Base64 (with optional padding).
+  // Accept canonical standard Base64 or URL-safe Base64, with optional valid padding.
   const base64 = encoded.replace(/-/g, "+").replace(/_/g, "/");
   if (!/^[A-Za-z0-9+/]+={0,2}$/.test(base64)) {
-    throw Object.assign(new Error("NIK_ENCRYPTION_KEY harus berupa 64 karakter hex atau Base64."), {
-      code: "NIK_ENCRYPTION_KEY_INVALID_FORMAT",
-    });
+    throw invalidKey(
+      "NIK_ENCRYPTION_KEY harus berupa 64 karakter hex atau Base64 yang valid.",
+      "NIK_ENCRYPTION_KEY_INVALID_FORMAT",
+    );
+  }
+
+  const unpadded = base64.replace(/=+$/, "");
+  const paddingLength = base64.length - unpadded.length;
+  if (
+    unpadded.length % 4 === 1 ||
+    (paddingLength > 0 &&
+      (base64.length % 4 !== 0 ||
+        paddingLength !== (4 - (unpadded.length % 4)) % 4))
+  ) {
+    throw invalidKey(
+      "NIK_ENCRYPTION_KEY harus berupa Base64 yang valid.",
+      "NIK_ENCRYPTION_KEY_INVALID_FORMAT",
+    );
   }
 
   const key = Buffer.from(base64, "base64");
+  const canonical = key.toString("base64").replace(/=+$/, "");
+  if (canonical !== unpadded) {
+    throw invalidKey(
+      "NIK_ENCRYPTION_KEY harus berupa Base64 kanonis.",
+      "NIK_ENCRYPTION_KEY_INVALID_FORMAT",
+    );
+  }
   if (key.length !== KEY_BYTES) {
-    throw Object.assign(new Error("NIK_ENCRYPTION_KEY harus menghasilkan tepat 32 byte."), {
-      code: "NIK_ENCRYPTION_KEY_INVALID_LENGTH",
-    });
+    throw invalidKey(
+      "NIK_ENCRYPTION_KEY harus menghasilkan tepat 32 byte.",
+      "NIK_ENCRYPTION_KEY_INVALID_LENGTH",
+    );
   }
   return key;
 }
 
 export function validateNik(value: string): string {
-  const normalized = value.replace(/\s/g, "");
+  const normalized = value.replace(/\\s/g, "");
   if (!NIK_PATTERN.test(normalized)) throw new Error("NIK harus terdiri dari 16 digit.");
   return normalized;
 }
@@ -57,5 +81,10 @@ export function encryptNik(value: string): string {
   const iv = randomBytes(12);
   const cipher = createCipheriv("aes-256-gcm", getEncryptionKey(), iv);
   const ciphertext = Buffer.concat([cipher.update(validateNik(value), "utf8"), cipher.final()]);
-  return ["v1", iv.toString("base64url"), cipher.getAuthTag().toString("base64url"), ciphertext.toString("base64url")].join(".");
+  return [
+    "v1",
+    iv.toString("base64url"),
+    cipher.getAuthTag().toString("base64url"),
+    ciphertext.toString("base64url"),
+  ].join(".");
 }
