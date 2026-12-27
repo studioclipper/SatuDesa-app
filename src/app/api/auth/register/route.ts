@@ -108,7 +108,12 @@ export async function POST(req: Request) {
     const authClient = createClient(url, publishableKey, {
       auth: { autoRefreshToken: false, persistSession: false },
     });
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL || new URL(req.url).origin;
+    // Vercel preview links must return to the preview deployment, never localhost.
+    const deploymentHost = process.env.VERCEL_URL?.trim();
+    const configuredAppUrl = process.env.NEXT_PUBLIC_APP_URL?.trim();
+    const appUrl = process.env.VERCEL_ENV === "production"
+      ? configuredAppUrl || (deploymentHost ? "https://" + deploymentHost : new URL(req.url).origin)
+      : deploymentHost ? "https://" + deploymentHost : configuredAppUrl || new URL(req.url).origin;
     const temporaryPassword = randomBytes(48).toString("base64url");
 
     stage = "auth_signup";
