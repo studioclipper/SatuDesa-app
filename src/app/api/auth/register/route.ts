@@ -108,12 +108,14 @@ export async function POST(req: Request) {
     const authClient = createClient(url, publishableKey, {
       auth: { autoRefreshToken: false, persistSession: false },
     });
-    // Vercel preview links must return to the preview deployment, never localhost.
-    const deploymentHost = process.env.VERCEL_URL?.trim();
+    // Use the exact host that received the registration request on Vercel.
+    // This supports production aliases and preview deployments without ever
+    // falling back to localhost for a deployed application.
+    const requestOrigin = new URL(req.url).origin;
     const configuredAppUrl = process.env.NEXT_PUBLIC_APP_URL?.trim();
-    const appUrl = process.env.VERCEL_ENV === "production"
-      ? configuredAppUrl || (deploymentHost ? "https://" + deploymentHost : new URL(req.url).origin)
-      : deploymentHost ? "https://" + deploymentHost : configuredAppUrl || new URL(req.url).origin;
+    const appUrl = process.env.VERCEL_ENV
+      ? requestOrigin
+      : configuredAppUrl || requestOrigin;
     const temporaryPassword = randomBytes(48).toString("base64url");
 
     stage = "auth_signup";
