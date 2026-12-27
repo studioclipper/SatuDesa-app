@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { randomBytes } from "node:crypto";
 import { z } from "zod";
 import { encryptNik, hashNik } from "@/lib/security/nik";
@@ -69,7 +69,9 @@ export async function POST(req: Request) {
   const url = `https://${projectRef}.supabase.co`;
   const supabaseHost = new URL(url).host;
   let stage = "nik_hash";
-  let adminClient: ReturnType<typeof createClient> | null = null;
+  // The service-role client uses the default public schema. The explicit any here
+  // is limited to this server-side table access because generated DB types are absent.
+  let adminClient: SupabaseClient<any> | null = null;
   let createdAuthUserId: string | null = null;
 
   try {
@@ -78,14 +80,11 @@ export async function POST(req: Request) {
 
     stage = "admin_client";
     adminClient = createClient(url, serviceKey, {
-      db: { schema: "public" },
       auth: { autoRefreshToken: false, persistSession: false },
-    });
-    // Set the client's default PostgREST schema in its options. This keeps
-    // requests scoped to public without calling schema() on an untyped client.
+    }) as SupabaseClient<any>;
 
     stage = "duplicate_nik_check";
-    const { data: existing, error: lookupError } = await publicDb
+    const { data: existing, error: lookupError } = await adminClient
       .from("profiles")
       .select("id")
       .eq("nik_lookup_hash", lookupHash)
