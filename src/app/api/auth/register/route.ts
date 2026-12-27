@@ -71,7 +71,7 @@ export async function POST(req: Request) {
   let stage = "nik_hash";
   // The service-role client uses the default public schema. The explicit any here
   // is limited to this server-side table access because generated DB types are absent.
-  let adminClient: SupabaseClient<any> | null = null;
+  let adminClient: SupabaseClient | null = null;
   let createdAuthUserId: string | null = null;
 
   try {
@@ -81,7 +81,7 @@ export async function POST(req: Request) {
     stage = "admin_client";
     adminClient = createClient(url, serviceKey, {
       auth: { autoRefreshToken: false, persistSession: false },
-    }) as SupabaseClient<any>;
+    });
 
     stage = "duplicate_nik_check";
     const { data: existing, error: lookupError } = await adminClient
