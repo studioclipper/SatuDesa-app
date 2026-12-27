@@ -78,9 +78,11 @@ export async function POST(req: Request) {
 
     stage = "admin_client";
     adminClient = createClient(url, serviceKey, {
+      db: { schema: "public" },
       auth: { autoRefreshToken: false, persistSession: false },
     });
-    const publicDb = adminClient.schema("public");
+    // Set the client's default PostgREST schema in its options. This keeps
+    // requests scoped to public without calling schema() on an untyped client.
 
     stage = "duplicate_nik_check";
     const { data: existing, error: lookupError } = await publicDb
@@ -137,7 +139,7 @@ export async function POST(req: Request) {
     const encryptedNik = encryptNik(input.nik);
 
     stage = "profile_upsert";
-    const { error: profileError } = await publicDb.from("profiles").upsert(
+    const { error: profileError } = await adminClient.from("profiles").upsert(
       {
         id: createdAuthUserId,
         full_name: input.fullName,
