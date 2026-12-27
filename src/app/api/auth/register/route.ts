@@ -6,21 +6,36 @@ import { encryptNik, hashNik } from "@/lib/security/nik";
 
 const schema = z.object({
   fullName: z.string().trim().min(2).max(120),
-  nik: z.string().trim().regex(/^\d{16}$/),
+  nik: z.string().trim().regex(/^\\d{16}$/),
   email: z.string().trim().email().max(254),
   phone: z.string().trim().min(8).max(20),
   address: z.string().trim().min(5).max(500),
 });
 
 function logRegisterFailure(stage: string, error: unknown, supabaseHost: string) {
-  // Never log submitted form values, auth tokens, encryption keys, or raw provider messages.
-  const candidate = error as { name?: unknown; code?: unknown; status?: unknown } | null;
+  // Only log bounded metadata. Never log form values, tokens, keys, or provider messages.
+  const candidate =
+    typeof error === "object" && error !== null
+      ? (error as { name?: unknown; code?: unknown; status?: unknown })
+      : null;
+  const errorName =
+    typeof candidate?.name === "string" && /^[A-Za-z0-9_.-]{1,80}$/.test(candidate.name)
+      ? candidate.name
+      : "UnknownError";
+  const errorCode =
+    typeof candidate?.code === "string" && /^[A-Za-z0-9_.-]{1,64}$/.test(candidate.code)
+      ? candidate.code
+      : undefined;
+
   console.error("[auth/register] failed", {
     stage,
     supabaseHost,
-    errorName: typeof candidate?.name === "string" ? candidate.name : "UnknownError",
-    errorCode: typeof candidate?.code === "string" ? candidate.code : undefined,
-    status: typeof candidate?.status === "number" ? candidate.status : undefined,
+    errorName,
+    errorCode,
+    status:
+      typeof candidate?.status === "number" && Number.isInteger(candidate.status)
+        ? candidate.status
+        : undefined,
   });
 }
 
@@ -34,8 +49,7 @@ export async function POST(req: Request) {
     );
   }
 
-  // Build the server-side URL from the explicit project ref. This avoids a stale
-  // NEXT_PUBLIC_SUPABASE_URL being inlined into a previous Next.js build.
+  // Keep Auth and Data API pinned to the same Supabase project for this deployment.
   const projectRef = process.env.SUPABASE_PROJECT_REF?.trim();
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
@@ -46,21 +60,27 @@ export async function POST(req: Request) {
       serviceRoleKeyPresent: Boolean(serviceKey),
       publishableKeyPresent: Boolean(publishableKey),
     });
-    return NextResponse.json({ error: "Layanan pendaftaran belum dikonfigurasi." }, { status: 503 });
+    return NextResponse.json(
+      { error: "Layanan pendaftaran belum dikonfigurasi." },
+      { status: 503 },
+    );
   }
 
   const url = `https://${projectRef}.supabase.co`;
   const supabaseHost = new URL(url).host;
   let stage = "nik_hash";
+  let adminClient: ReturnType<typeof createClient> | null = null;
+  let createdAuthUserId: string | null = null;
+
   try {
     const input = parsed.data;
     const lookupHash = hashNik(input.nik);
 
     stage = "admin_client";
-    const admin = createClient(url, serviceKey, {
+    adminClient = createClient(url, serviceKey, {
       auth: { autoRefreshToken: false, persistSession: false },
     });
-    const publicDb = admin.schema("public");
+    const publicDb = adminClient.schema("public");
 
     stage = "duplicate_nik_check";
     const { data: existing, error: lookupError } = await publicDb
@@ -83,7 +103,6 @@ export async function POST(req: Request) {
       );
     }
 
-    // Use the same canonical project URL for Auth signup; do not read a build-time URL.
     stage = "auth_client";
     const authClient = createClient(url, publishableKey, {
       auth: { autoRefreshToken: false, persistSession: false },
@@ -101,13 +120,18 @@ export async function POST(req: Request) {
       },
     });
 
-    if (error || !data.user) {
-      logRegisterFailure(stage, error ?? new Error("Auth signup returned no user"), supabaseHost);
+    // Supabase can return an obfuscated user with no identities for an existing email.
+    // Never attach submitted profile or NIK data to an existing account.
+    if (error || !data.user || data.user.identities?.length === 0) {
+      if (error || !data.user) {
+        logRegisterFailure(stage, error ?? new Error("Auth signup returned no user"), supabaseHost);
+      }
       return NextResponse.json(
         { error: "Pendaftaran tidak dapat diproses. Periksa email atau hubungi administrator." },
         { status: 400 },
       );
     }
+    createdAuthUserId = data.user.id;
 
     stage = "nik_encryption";
     const encryptedNik = encryptNik(input.nik);
@@ -115,7 +139,7 @@ export async function POST(req: Request) {
     stage = "profile_upsert";
     const { error: profileError } = await publicDb.from("profiles").upsert(
       {
-        id: data.user.id,
+        id: createdAuthUserId,
         full_name: input.fullName,
         phone: input.phone,
         address: input.address,
@@ -124,17 +148,7 @@ export async function POST(req: Request) {
       },
       { onConflict: "id" },
     );
-
-    if (profileError) {
-      logRegisterFailure(stage, profileError, supabaseHost);
-      stage = "auth_rollback";
-      const { error: rollbackError } = await admin.auth.admin.deleteUser(data.user.id);
-      if (rollbackError) logRegisterFailure(stage, rollbackError, supabaseHost);
-      return NextResponse.json(
-        { error: "Pendaftaran gagal disimpan dengan aman. Silakan coba kembali." },
-        { status: 503 },
-      );
-    }
+    if (profileError) throw profileError;
 
     return NextResponse.json({
       ok: true,
@@ -143,9 +157,21 @@ export async function POST(req: Request) {
     });
   } catch (error) {
     logRegisterFailure(stage, error, supabaseHost);
+
+    // Roll back Auth if encryption or profile persistence fails after signup.
+    if (createdAuthUserId && adminClient) {
+      const { error: rollbackError } = await adminClient.auth.admin.deleteUser(createdAuthUserId);
+      if (rollbackError) logRegisterFailure("auth_rollback", rollbackError, supabaseHost);
+    }
+
     return NextResponse.json(
-      { error: "Pendaftaran tidak dapat diproses. Periksa data atau hubungi administrator." },
-      { status: 500 },
+      {
+        error:
+          stage === "profile_upsert"
+            ? "Pendaftaran gagal disimpan dengan aman. Silakan coba kembali."
+            : "Pendaftaran tidak dapat diproses. Periksa data atau hubungi administrator.",
+      },
+      { status: stage === "profile_upsert" ? 503 : 500 },
     );
   }
 }
