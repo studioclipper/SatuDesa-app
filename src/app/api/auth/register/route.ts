@@ -153,7 +153,7 @@ export async function POST(req: Request) {
       ok: true,
       next: "/auth/set-password",
       message: "Pendaftaran berhasil. Silakan buat password akun Anda.",
-    });;
+    });
   } catch (error) {
     logRegisterFailure(stage, error, supabaseHost);
 
