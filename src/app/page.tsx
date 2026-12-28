@@ -12,7 +12,7 @@ const features=[
 const highlights=["Satu akun untuk berbagai desa","Hak akses sesuai tanggung jawab","Arsip dokumen terpusat","Layanan publik lebih transparan"];
 
 export default function HomePage(){
- return <main className="overflow-hidden bg-[#f7f9fc] text-slate-900">
+ return <main className="satudesa-public overflow-hidden bg-[#f7f9fc] text-slate-900">
   <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-white/85 backdrop-blur-xl"><div className="mx-auto flex h-[76px] max-w-7xl items-center justify-between px-5 lg:px-8">
    <Link href="/" className="flex items-center gap-3"><span className="flex size-11 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-700 to-indigo-700 text-white shadow-lg shadow-blue-900/20"><Building2 size={22}/></span><span><strong className="block text-[17px] tracking-tight">SatuDesa</strong><span className="block text-[10px] font-semibold uppercase tracking-[.16em] text-slate-400">Digital village ecosystem</span></span></Link>
    <nav className="hidden items-center gap-8 text-[13px] font-semibold text-slate-600 md:flex"><a href="#solusi" className="transition hover:text-blue-700">Solusi</a><a href="#modul" className="transition hover:text-blue-700">Modul</a><a href="#keamanan" className="transition hover:text-blue-700">Keamanan</a></nav>
