@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { getSessionContext } from "@/lib/auth/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -31,8 +32,11 @@ export async function POST(request: Request) {
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Nama dan kode desa wajib diisi dengan benar." }, { status: 400 });
   const input = parsed.data;
-  const db = await createSupabaseServerClient();
-  const { data, error } = await db.from("villages").insert({
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!supabaseUrl || !serviceKey) return NextResponse.json({ error: "Pengelolaan desa belum dikonfigurasi." }, { status: 503 });
+  const adminDb = createClient(supabaseUrl, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } });
+  const { data, error } = await adminDb.from("villages").insert({
     name: input.name, code: input.code, province_name: input.provinceName || null,
     regency_name: input.regencyName || null, district_name: input.districtName || null,
     address: input.address || null,
