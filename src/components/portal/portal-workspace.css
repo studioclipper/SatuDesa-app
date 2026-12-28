@@ -41,25 +41,25 @@
 .satudesa-workspace .border-blue-100{border-color:#d3e6da!important}
 .satudesa-workspace .rounded-2xl{border-radius:15px}
 .satudesa-workspace footer{color:#8b9a95}
-.dark .satudesa-workspace{--sd-ink:#e4eee9;--sd-muted:#a6b8af;--sd-line:#263d36;background:#0d1917;color:#e4eee9}
-.dark .satudesa-workspace aside{background:#111f1c;border-color:#263d36;box-shadow:none}
-.dark .satudesa-workspace aside>div:nth-child(2){background:#182923;border-color:#2a4539}
-.dark .satudesa-workspace aside nav button{color:#afc0b8}
-.dark .satudesa-workspace aside nav button:hover{background:#1b3028;color:#e7f3ec}
-.dark .satudesa-workspace aside nav button.bg-blue-50{background:#1c3b2f!important;color:#c4ead5!important;box-shadow:inset 3px 0 #5ca987}
-.dark .satudesa-workspace aside>div:last-child{border-color:#263d36}
-.dark .satudesa-workspace header{background:rgba(17,31,28,.94);border-color:#263d36}
-.dark .satudesa-workspace header h1,.dark .satudesa-workspace main>div:first-child h2{color:#e5f0e9}
-.dark .satudesa-workspace header button[aria-label="Ubah tema"]{border-color:#344c42;color:#c0d1c8}
-.dark .satudesa-workspace .sd-stat-card{background:#14241f!important;border-color:#2a4037!important}
-.dark .satudesa-workspace .sd-stat-card:after{background:#1b342a}
-.dark .satudesa-workspace .sd-stat-card>b{color:#e6f2ea}
-.dark .satudesa-workspace main>section{background:#14241f;border-color:#2a4037!important}
-.dark .satudesa-workspace main>section>div:first-child{background:#182923!important;border-color:#2a4037!important}
-.dark .satudesa-workspace main>section h3{color:#e0eee5}
-.dark .satudesa-workspace main>section>div.divide-y>div:hover{background:#1b3028}
-.dark .satudesa-workspace input,.dark .satudesa-workspace textarea,.dark .satudesa-workspace select{background:#14241f;color:#e2eee7;border-color:#385247}
-.dark .satudesa-workspace .bg-blue-50{background:#1c3b2f!important}
+html[data-theme=dark] .satudesa-workspace{--sd-ink:#e4eee9;--sd-muted:#a6b8af;--sd-line:#263d36;background:#0d1917;color:#e4eee9}
+html[data-theme=dark] .satudesa-workspace aside{background:#111f1c;border-color:#263d36;box-shadow:none}
+html[data-theme=dark] .satudesa-workspace aside>div:nth-child(2){background:#182923;border-color:#2a4539}
+html[data-theme=dark] .satudesa-workspace aside nav button{color:#afc0b8}
+html[data-theme=dark] .satudesa-workspace aside nav button:hover{background:#1b3028;color:#e7f3ec}
+html[data-theme=dark] .satudesa-workspace aside nav button.bg-blue-50{background:#1c3b2f!important;color:#c4ead5!important;box-shadow:inset 3px 0 #5ca987}
+html[data-theme=dark] .satudesa-workspace aside>div:last-child{border-color:#263d36}
+html[data-theme=dark] .satudesa-workspace header{background:rgba(17,31,28,.94);border-color:#263d36}
+html[data-theme=dark] .satudesa-workspace header h1,html[data-theme=dark] .satudesa-workspace main>div:first-child h2{color:#e5f0e9}
+html[data-theme=dark] .satudesa-workspace header button[aria-label="Ubah tema"]{border-color:#344c42;color:#c0d1c8}
+html[data-theme=dark] .satudesa-workspace .sd-stat-card{background:#14241f!important;border-color:#2a4037!important}
+html[data-theme=dark] .satudesa-workspace .sd-stat-card:after{background:#1b342a}
+html[data-theme=dark] .satudesa-workspace .sd-stat-card>b{color:#e6f2ea}
+html[data-theme=dark] .satudesa-workspace main>section{background:#14241f;border-color:#2a4037!important}
+html[data-theme=dark] .satudesa-workspace main>section>div:first-child{background:#182923!important;border-color:#2a4037!important}
+html[data-theme=dark] .satudesa-workspace main>section h3{color:#e0eee5}
+html[data-theme=dark] .satudesa-workspace main>section>div.divide-y>div:hover{background:#1b3028}
+html[data-theme=dark] .satudesa-workspace input,html[data-theme=dark] .satudesa-workspace textarea,html[data-theme=dark] .satudesa-workspace select{background:#14241f;color:#e2eee7;border-color:#385247}
+html[data-theme=dark] .satudesa-workspace .bg-blue-50{background:#1c3b2f!important}
 @media(max-width:1023px){.satudesa-workspace aside{width:min(290px,86vw)}.satudesa-workspace main{padding:26px 24px 22px}}
 @media(max-width:640px){.satudesa-workspace main{padding:22px 15px 18px}.satudesa-workspace main>div:first-child{align-items:flex-start;margin-bottom:20px}.satudesa-workspace main>div:first-child h2{font-size:24px}.satudesa-workspace .sd-stat-card{padding:16px}.satudesa-workspace .sd-stat-card>b{font-size:27px}.satudesa-workspace header{height:68px;padding-inline:14px}.satudesa-workspace header h1{font-size:14px}.satudesa-workspace main>section{border-radius:12px!important}.satudesa-workspace main>section>div.divide-y>div{align-items:flex-start;padding:14px}.satudesa-workspace main>section>div.divide-y>div>div:last-child{width:100%;justify-content:flex-start}.satudesa-workspace input,.satudesa-workspace textarea,.satudesa-workspace select{font-size:14px}}
 @media(prefers-reduced-motion:reduce){.satudesa-workspace *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
