@@ -1,5 +1,5 @@
 @import "tailwindcss";
-:root{color-scheme:light;--background:#f5f7fb;--foreground:#142033;--surface:#fff;--muted:#64748b;--border:#e5eaf1;--primary:#1d4ed8}
+:root{color-scheme:light;--background:#f5f7fb;--foreground:#142033;--surface:#fff;--muted:#64748b;--border:#e5eaf1;--primary:#176b55}
 *{box-sizing:border-box}html{min-height:100%;scroll-behavior:smooth}body{margin:0;background:var(--background);color:var(--foreground);font-family:Arial,Helvetica,sans-serif}button,input,textarea,select{font:inherit}::selection{background:#dbeafe;color:#1e3a8a}
 @keyframes rise-in{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}@keyframes float-soft{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}@keyframes wave{0%,100%{transform:rotate(0)}20%{transform:rotate(14deg)}40%{transform:rotate(-8deg)}60%{transform:rotate(12deg)}80%{transform:rotate(-4deg)}}
 .animate-rise{animation:rise-in .75s cubic-bezier(.2,.75,.25,1) both}.animate-float{animation:float-soft 6s ease-in-out infinite}
@@ -46,3 +46,29 @@ html[data-theme=dark] .dashboard-shell .border-slate-200 { border-color:#26354a 
 .satudesa-login form button[type=submit],.satudesa-register form button[type=submit]{position:relative;z-index:3;pointer-events:auto;touch-action:manipulation;cursor:pointer}
 .satudesa-register:before{position:absolute;inset:0;z-index:0;pointer-events:none;content:"";background:linear-gradient(120deg,rgba(220,237,226,.75),transparent 48%),radial-gradient(ellipse at 92% 8%,rgba(191,220,203,.5),transparent 32%)}
 .satudesa-register>div.relative{position:relative;z-index:1}
+
+
+/* Shared SatuDesa identity across public, account and recovery pages. */
+.satudesa-auth-page{position:relative;isolation:isolate;min-height:100dvh;background:#f1f6f3!important;color:#18342f}
+.satudesa-auth-page:before{position:absolute;inset:0;z-index:-1;pointer-events:none;content:"";background:linear-gradient(120deg,rgba(220,237,226,.75),transparent 48%),radial-gradient(ellipse at 92% 8%,rgba(191,220,203,.5),transparent 32%)}
+.satudesa-auth-page>section{position:relative;z-index:1;border:1px solid #dce8e1!important;border-radius:20px!important;background:#fff;box-shadow:0 24px 70px -38px rgba(25,73,52,.25)!important}
+.satudesa-auth-page section>a:first-child>span{background:#176b55!important;border-radius:13px}
+.satudesa-auth-page section p.text-blue-700,.satudesa-auth-page section a.text-blue-700{color:#176b55!important}
+.satudesa-auth-page section button[type=submit]{position:relative;z-index:3;background:#176b55!important;touch-action:manipulation;cursor:pointer}
+.satudesa-auth-page section button[type=submit]:hover{background:#105542!important}
+.satudesa-auth-page section input{border-color:#d8e4dd;border-radius:10px}
+.satudesa-auth-page section input:focus{border-color:#4a987a;box-shadow:0 0 0 3px rgba(35,131,101,.13)}
+.satudesa-auth-page form{position:relative;z-index:2;pointer-events:auto}
+.satudesa-public{background:#f1f6f3!important;color:#18342f}
+.satudesa-public header{border-color:#dce8e1;background:rgba(251,253,252,.92)}
+.satudesa-public a[class~="bg-blue-700"],.satudesa-public span[class~="bg-blue-700"],.satudesa-public div[class~="bg-blue-700"]{background-color:#176b55!important}
+.satudesa-public [class~="text-blue-700"],.satudesa-public [class~="text-blue-800"]{color:#176b55!important}
+.satudesa-public [class~="border-blue-100"]{border-color:#d3e6da!important}
+.satudesa-public [class~="bg-blue-50"]{background-color:#eaf4ef!important}
+.satudesa-public [class~="from-blue-700"]{--tw-gradient-from:#176b55 var(--tw-gradient-from-position)!important;--tw-gradient-to:rgb(23 107 85 / 0%) var(--tw-gradient-to-position)!important}
+.satudesa-public [class~="to-indigo-700"],[class~="to-indigo-600"],[class~="to-indigo-800"]{--tw-gradient-to:#2b8066 var(--tw-gradient-to-position)!important}
+.satudesa-public [class~="hover:bg-blue-800"]:hover{background-color:#105542!important}
+.satudesa-public [class~="hover:text-blue-700"]:hover,.satudesa-public [class~="hover:text-blue-800"]:hover{color:#105542!important}
+.satudesa-public [class~="hover:border-blue-200"]:hover{border-color:#b8d8c5!important}
+@media(max-width:640px){.satudesa-auth-page>section{border-radius:16px!important}.satudesa-auth-page{padding-top:28px;padding-bottom:28px}}
+@media(prefers-reduced-motion:reduce){.satudesa-public *,.satudesa-auth-page *{animation:none!important;transition:none!important}}
