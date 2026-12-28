@@ -96,3 +96,36 @@
 4. Implement secretary/operator/hamlet/RT-RW pages.
 5. Implement citizen self-service pages.
 6. Run lint, typecheck, production build, and verify all role routes and mobile breakpoints.
+
+
+## Implementation status (PR #16)
+
+The current implementation includes the shared role-aware portal shell, Shadcn Button/Card primitives, responsive navigation, dark mode, searchable/filterable lists, record detail panels, and server-side role checks.
+
+Implemented data workflows:
+- Platform: village create/edit/activate/deactivate; membership create and activate/deactivate; audit log.
+- Residents and territory units: create, edit, delete (resident deletion restricted to village admins); NIK is encrypted at rest and masked in list responses. Sensitive resident fields are returned only to village admins/operators.
+- Service requests: submit, list, approve/reject/return for revision, and processing transitions.
+- Complaints: submit, list, review, resolve, and reject.
+- Announcements: create, edit, publish, and archive.
+- Documents: upload and authorized download.
+- Correspondence: incoming/outgoing register, edit, status changes, archive, and delete.
+- Dispositions: create against a service request, assign to an active staff member by email, set due date, and update task status. Assigned operators can update their own tasks.
+- Territory reports: scoped report submission for hamlet/RT-RW roles and review by village admin/secretary.
+- Reports: date range filters, daily activity trend and CSV export.
+
+Database additions are committed as Supabase migrations:
+- `20261228100000_correspondence_and_dispositions.sql`
+- `20261228100500_dashboard_maintenance_grants.sql`
+- `20261228101000_disposition_operator_updates.sql`
+- `20261228102000_territory_reports.sql`
+
+The preview database migration workflow is not automatically executed by this PR's CI. The migration validation workflow rebuilds a local Supabase database and runs pgTAP/lint checks. The actual Preview Supabase project must receive these migrations before the new correspondence, disposition, and territory-report endpoints can work there.
+
+Remaining scope outside this dashboard PR:
+- Document file preview and folder management (uploads/downloads are supported).
+- Resident family relationship screens and bulk import.
+- Full service catalog, configurable requirements and request attachments.
+- Notification delivery and real-time updates.
+- Formal report templates/PDF exports (CSV is supported).
+- End-to-end testing with real accounts for all eight roles and a populated Preview database.
