@@ -104,36 +104,18 @@ export async function POST(req: Request) {
       );
     }
 
-    stage = "auth_client";
-    const authClient = createClient(url, publishableKey, {
-      auth: { autoRefreshToken: false, persistSession: false },
-    });
-    // Use the exact host that received the registration request on Vercel.
-    // This supports production aliases and preview deployments without ever
-    // falling back to localhost for a deployed application.
-    const requestOrigin = new URL(req.url).origin;
-    const configuredAppUrl = process.env.NEXT_PUBLIC_APP_URL?.trim();
-    const appUrl = process.env.VERCEL_ENV
-      ? requestOrigin
-      : configuredAppUrl || requestOrigin;
+    // Registration OTP is deferred. Establish a session with a server-only
+    // random password, then let the user replace it on the next page.
+    stage = "auth_create_user";
     const temporaryPassword = randomBytes(48).toString("base64url");
-
-    stage = "auth_signup";
-    const { data, error } = await authClient.auth.signUp({
+    const { data, error } = await adminClient.auth.admin.createUser({
       email: input.email,
       password: temporaryPassword,
-      options: {
-        data: { full_name: input.fullName, phone: input.phone, address: input.address },
-        emailRedirectTo: new URL("/auth/callback?next=/auth/set-password", appUrl).toString(),
-      },
+      email_confirm: true,
+      user_metadata: { full_name: input.fullName, phone: input.phone, address: input.address },
     });
-
-    // Supabase can return an obfuscated user with no identities for an existing email.
-    // Never attach submitted profile or NIK data to an existing account.
-    if (error || !data.user || data.user.identities?.length === 0) {
-      if (error || !data.user) {
-        logRegisterFailure(stage, error ?? new Error("Auth signup returned no user"), supabaseHost);
-      }
+    if (error || !data.user) {
+      logRegisterFailure(stage, error ?? new Error("Auth user was not created"), supabaseHost);
       return NextResponse.json(
         { error: "Pendaftaran tidak dapat diproses. Periksa email atau hubungi administrator." },
         { status: 400 },
@@ -158,11 +140,20 @@ export async function POST(req: Request) {
     );
     if (profileError) throw profileError;
 
+    stage = "establish_session";
+    const { createSupabaseServerClient } = await import("@/lib/supabase/server");
+    const sessionClient = await createSupabaseServerClient();
+    const { error: signInError } = await sessionClient.auth.signInWithPassword({
+      email: input.email,
+      password: temporaryPassword,
+    });
+    if (signInError) throw signInError;
+
     return NextResponse.json({
       ok: true,
-      confirmationRequired: !data.session,
-      message: "Periksa email untuk verifikasi. Setelah tautan dibuka, buat password akun Anda.",
-    });
+      next: "/auth/set-password",
+      message: "Pendaftaran berhasil. Silakan buat password akun Anda.",
+    });;
   } catch (error) {
     logRegisterFailure(stage, error, supabaseHost);
 
