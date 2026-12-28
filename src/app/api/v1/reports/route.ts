@@ -22,17 +22,23 @@ export async function GET() {
     ] });
   }
   if (!context.villageId) return NextResponse.json({ data: [] });
-  const scoped = (table: "residents" | "service_requests" | "complaints" | "documents") => {
-    let query = db.from(table).select("*", { count: "exact", head: true }).eq("village_id", context.villageId!);
-    if (context.territoryId && ["hamlet_head", "rt_rw"].includes(context.role)) query = query.eq("territory_id", context.territoryId);
-    return query;
-  };
-  const [{ count: residents }, { count: requests }, { count: complaints }, { count: documents }] = await Promise.all([
-    scoped("residents"), scoped("service_requests"), scoped("complaints"), scoped("documents"),
-  ]);
-  const [{ count: pending }, { count: completed }] = await Promise.all([
-    db.from("service_requests").select("*", { count: "exact", head: true }).eq("village_id", context.villageId).in("status", ["submitted", "in_review"]),
-    db.from("service_requests").select("*", { count: "exact", head: true }).eq("village_id", context.villageId).eq("status", "completed"),
+  let residentsQuery = db.from("residents").select("*", { count: "exact", head: true }).eq("village_id", context.villageId);
+  let requestsQuery = db.from("service_requests").select("*", { count: "exact", head: true }).eq("village_id", context.villageId);
+  let complaintsQuery = db.from("complaints").select("*", { count: "exact", head: true }).eq("village_id", context.villageId);
+  const documentsQuery = db.from("documents").select("*", { count: "exact", head: true }).eq("village_id", context.villageId);
+  let pendingQuery = db.from("service_requests").select("*", { count: "exact", head: true }).eq("village_id", context.villageId).in("status", ["submitted", "in_review"]);
+  const completedQuery = db.from("service_requests").select("*", { count: "exact", head: true }).eq("village_id", context.villageId).eq("status", "completed");
+  if (context.territoryId && ["hamlet_head", "rt_rw"].includes(context.role)) {
+    residentsQuery = residentsQuery.eq("territory_id", context.territoryId);
+    requestsQuery = requestsQuery.eq("territory_id", context.territoryId);
+    complaintsQuery = complaintsQuery.eq("territory_id", context.territoryId);
+    pendingQuery = pendingQuery.eq("territory_id", context.territoryId);
+  }
+  const [
+    { count: residents }, { count: requests }, { count: complaints }, { count: documents },
+    { count: pending }, { count: completed },
+  ] = await Promise.all([
+    residentsQuery, requestsQuery, complaintsQuery, documentsQuery, pendingQuery, completedQuery,
   ]);
   return NextResponse.json({ data: [
     { title: "Penduduk terdata", summary: String(residents ?? 0), status: "total" },
