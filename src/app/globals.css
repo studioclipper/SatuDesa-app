@@ -66,7 +66,7 @@ html[data-theme=dark] .dashboard-shell .border-slate-200 { border-color:#26354a 
 .satudesa-public [class~="border-blue-100"]{border-color:#d3e6da!important}
 .satudesa-public [class~="bg-blue-50"]{background-color:#eaf4ef!important}
 .satudesa-public [class~="from-blue-700"]{--tw-gradient-from:#176b55 var(--tw-gradient-from-position)!important;--tw-gradient-to:rgb(23 107 85 / 0%) var(--tw-gradient-to-position)!important}
-.satudesa-public [class~="to-indigo-700"],[class~="to-indigo-600"],[class~="to-indigo-800"]{--tw-gradient-to:#2b8066 var(--tw-gradient-to-position)!important}
+.satudesa-public [class~="to-indigo-700"],.satudesa-public [class~="to-indigo-600"],.satudesa-public [class~="to-indigo-800"]{--tw-gradient-to:#2b8066 var(--tw-gradient-to-position)!important}
 .satudesa-public [class~="hover:bg-blue-800"]:hover{background-color:#105542!important}
 .satudesa-public [class~="hover:text-blue-700"]:hover,.satudesa-public [class~="hover:text-blue-800"]:hover{color:#105542!important}
 .satudesa-public [class~="hover:border-blue-200"]:hover{border-color:#b8d8c5!important}
