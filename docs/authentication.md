@@ -4,7 +4,7 @@
 
 The public registration form collects full name, 16-digit NIK, email, mobile number, and address. It does not ask for a password at registration. The server generates a one-time random temporary password, stores the NIK as AES-256-GCM ciphertext, and stores a separate HMAC-SHA256 lookup digest. The digest is keyed with the same server-only NIK key using a domain-separated input and is used only to resolve NIK to the verified Auth user.
 
-The user must verify their email. The confirmation callback redirects to `/auth/set-password`, where the user chooses a password. New accounts do not receive a village role automatically; a trusted administrator must verify identity and assign a village membership.
+For the current development flow, registration does not send an email or SMS OTP. The server creates the Auth user as email-confirmed, establishes a server-side Supabase session using a random temporary password, and immediately redirects the user to `/auth/set-password` to choose a password. The temporary password is never sent to the browser. Add a verification step before enabling public production registration. New accounts do not receive a village role automatically; a trusted administrator must verify identity and assign a village membership.
 
 ## Login
 
@@ -20,7 +20,7 @@ The API uses generic credential errors to avoid confirming whether a NIK exists.
 
 In Supabase Dashboard → Authentication → Email Templates, configure the **Magic Link** template to show the one-time code using `{{ .Token }}` rather than relying only on `{{ .ConfirmationURL }}`. The login UI expects a six-digit email OTP and verifies it with `verifyOtp({ type: "email" })`.
 
-Keep email confirmation enabled for new registrations. Configure the Site URL to the production app origin and allow the exact callback URL:
+Email confirmation is temporarily bypassed for registration because registration OTP is deferred. The login email OTP remains a separate sign-in security step. Configure the Site URL to the production app origin and allow the exact callback URL:
 
 - `https://satudesa.vercel.app`
 - `https://satudesa.vercel.app/auth/callback`
