@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { SatuDesaLogo } from "@/components/brand/satudesa-logo";
+import { PublicHeader } from "@/components/brand/public-header";
 import { ArrowRight, ArrowUpRight, Building2, ChartNoAxesCombined, CheckCircle2, FileCheck2, Globe2, Landmark, ShieldCheck, Sparkles, Users, WalletCards } from "lucide-react";
 
 const features=[
@@ -14,11 +15,7 @@ const highlights=["Satu akun untuk berbagai desa","Hak akses sesuai tanggung jaw
 
 export default function HomePage(){
  return <main className="satudesa-public overflow-hidden bg-[#f7f9fc] text-slate-900">
-  <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-white/85 backdrop-blur-xl"><div className="mx-auto flex h-[76px] max-w-7xl items-center justify-between px-5 lg:px-8">
-   <Link href="/" className="flex items-center gap-3"><SatuDesaLogo markClassName="h-11 w-11 shrink-0"/><span><span className="block text-[10px] font-semibold uppercase tracking-[.16em] text-slate-400">Digital village ecosystem</span></span></Link>
-   <nav className="hidden items-center gap-8 text-[13px] font-semibold text-slate-600 md:flex"><a href="#solusi" className="transition hover:text-blue-700">Solusi</a><a href="#modul" className="transition hover:text-blue-700">Modul</a><a href="#keamanan" className="transition hover:text-blue-700">Keamanan</a></nav>
-   <div className="flex items-center gap-2"><Link href="/login" className="hidden rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 sm:inline-flex">Masuk</Link><Link href="/dashboard" className="inline-flex items-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-blue-900/15 transition hover:-translate-y-0.5 hover:bg-blue-800">Lihat dashboard <ArrowUpRight size={16}/></Link></div>
-  </div></header>
+  <PublicHeader />
   <section id="solusi" className="relative isolate"><div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_78%_22%,rgba(191,219,254,.58),transparent_37%),radial-gradient(ellipse_at_10%_70%,rgba(224,231,255,.58),transparent_34%)]"/>
    <div className="mx-auto grid max-w-7xl items-center gap-14 px-5 pb-24 pt-16 sm:pt-20 lg:grid-cols-[.96fr_1.04fr] lg:px-8 lg:pb-28 lg:pt-24">
     <div className="animate-rise"><div className="mb-7 inline-flex items-center gap-2 rounded-full border border-blue-100 bg-white/80 px-3.5 py-2 text-[11px] font-bold tracking-wide text-blue-800 shadow-sm"><Sparkles size={14}/> PLATFORM DIGITAL PEMERINTAHAN DESA</div>
