@@ -6,7 +6,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 const schema = z.object({
   requestId: z.string().uuid(),
-  assignedEmail: z.string().trim().email().max(254).nullable().optional(),
+  assignedEmail: z.string().trim().email().max(254),
   instruction: z.string().trim().min(5).max(2000),
   dueDate: z.string().date().nullable().optional(),
 });
@@ -50,7 +50,7 @@ export async function POST(req: Request) {
     }
     if (!user) return NextResponse.json({ error: "Akun petugas tidak ditemukan." }, { status: 404 });
     const { data: member } = await adminDb.from("village_memberships").select("id")
-      .eq("village_id", c.villageId).eq("user_id", user.id).eq("is_active", true).maybeSingle();
+      .eq("village_id", c.villageId).eq("user_id", user.id).eq("is_active", true).in("role", ["operator", "village_secretary", "village_admin", "hamlet_head", "rt_rw"]).maybeSingle();
     if (!member) return NextResponse.json({ error: "Petugas bukan anggota aktif desa ini." }, { status: 400 });
     assignedTo = user.id;
   }
