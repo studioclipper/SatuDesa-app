@@ -117,7 +117,7 @@ Implemented data workflows:
 Database additions are committed as Supabase migrations:
 - `20261228100000_correspondence_and_dispositions.sql`
 - `20261228100500_dashboard_maintenance_grants.sql`
-- `20261228101000_disposition_operator_updates.sql`
+- `20261228101000_disposition_operator_updates.sql`\n- `20261228102000_territory_reports.sql`
 - `20261228102000_territory_reports.sql`
 
 The preview database migration workflow is not automatically executed by this PR's CI. The migration validation workflow rebuilds a local Supabase database and runs pgTAP/lint checks. The actual Preview Supabase project must receive these migrations before the new correspondence, disposition, and territory-report endpoints can work there.
