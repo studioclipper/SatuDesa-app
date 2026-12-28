@@ -23,7 +23,7 @@ export async function GET() {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
   const db = await createSupabaseServerClient();
-  let q = db.from("residents").select("id,nik_masked,full_name,family_number,gender,birth_date,address,phone,territory_id,updated_at").order("full_name").limit(200);
+  const editableFields = ["village_admin", "operator"].includes(c.role);\n  let q = db.from("residents").select(editableFields ? "id,nik_masked,full_name,family_number,gender,birth_date,address,phone,territory_id,updated_at" : "id,nik_masked,full_name,territory_id,updated_at").order("full_name").limit(200);
   if (c.villageId) q = q.eq("village_id", c.villageId);
   if (c.territoryId) q = q.eq("territory_id", c.territoryId);
   const { data, error } = await q;
