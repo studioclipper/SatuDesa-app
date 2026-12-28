@@ -3,7 +3,8 @@ name: Deploy Supabase Preview Migrations
 on:
   push:
     branches:
-      - fix/register-explicit-public-schema\n      - feat/satudesa-dashboard-redesign
+      - fix/register-explicit-public-schema
+      - feat/satudesa-dashboard-redesign
     paths:
       - "supabase/migrations/**"
       - "supabase/config.toml"
