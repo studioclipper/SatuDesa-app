@@ -44,7 +44,7 @@ export default function RegisterPage() {
             <Button type="submit" disabled={busy} className="h-12 w-full rounded-xl bg-blue-700 hover:bg-blue-800">{busy?"Memproses pendaftaran...":"Daftar akun"} <ArrowRight size={16}/></Button>
             {message&&<p role="alert" className="rounded-xl bg-rose-50 p-3 text-xs text-rose-700">{message}</p>}
           </form><p className="mt-6 text-center text-xs text-slate-500">Sudah memiliki akun? <Link href="/login" className="font-bold text-blue-700">Masuk</Link></p><p className="mt-5 text-center text-[10px] leading-5 text-slate-400">Akses layanan desa aktif setelah identitas dan keanggotaan wilayah diverifikasi administrator.</p>
-        </>}
+        </>
       </motion.section></div><p className="text-center text-[10px] text-slate-400">© {new Date().getFullYear()} SatuDesa</p>
     </div>
   </main>;
