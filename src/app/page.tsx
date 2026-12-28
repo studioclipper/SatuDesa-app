@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { SatuDesaLogo } from "@/components/brand/satudesa-logo";
 import { PublicHeader } from "@/components/brand/public-header";
-import { ArrowRight, ArrowUpRight, Building2, ChartNoAxesCombined, CheckCircle2, FileCheck2, Globe2, Landmark, ShieldCheck, Sparkles, Users, WalletCards } from "lucide-react";
+import { ArrowRight, Building2, ChartNoAxesCombined, CheckCircle2, FileCheck2, Globe2, Landmark, ShieldCheck, Sparkles, Users, WalletCards } from "lucide-react";
 
 const features=[
  {icon:Users,title:"Data kependudukan",text:"Data penduduk, keluarga, dan wilayah tersusun rapi dalam satu sumber data."},
