@@ -42,7 +42,7 @@ values ('21000000-0000-4000-8000-000000000001','51000000-0000-4000-8000-00000000
 
 set local request.jwt.claim.sub = '11000000-0000-4000-8000-000000000002';
 select is((select count(*)::bigint from public.request_dispositions),1::bigint,'operator sees only their assigned disposition');
-select throws_ok($update public.request_dispositions set instruction='Ubah instruksi tanpa izin' where assigned_to='11000000-0000-4000-8000-000000000002'$,'42501',null,'operator cannot edit disposition instruction');
+select throws_ok($$update public.request_dispositions set instruction='Ubah instruksi tanpa izin' where assigned_to='11000000-0000-4000-8000-000000000002'$$,'42501',null,'operator cannot edit disposition instruction');
 update public.request_dispositions set status='done' where id=(select id from public.request_dispositions limit 1);
 select is((select count(*)::bigint from public.request_dispositions where status='done'),1::bigint,'assigned operator can complete own disposition');
 
