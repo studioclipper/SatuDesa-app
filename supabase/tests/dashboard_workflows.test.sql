@@ -1,5 +1,5 @@
 begin;
-select plan(8);
+select plan(9);
 
 insert into auth.users (id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
 values
@@ -37,9 +37,11 @@ insert into public.request_dispositions(village_id,request_id,assigned_to,instru
 values ('21000000-0000-4000-8000-000000000001','51000000-0000-4000-8000-000000000001','11000000-0000-4000-8000-000000000002','Tindak lanjuti permohonan uji','11000000-0000-4000-8000-000000000001');
 select is((select count(*)::bigint from public.village_correspondence),1::bigint,'secretary can create and read correspondence');
 select is((select count(*)::bigint from public.request_dispositions),1::bigint,'secretary can create and read dispositions');
+insert into public.request_dispositions(village_id,request_id,assigned_to,instruction,created_by)
+values ('21000000-0000-4000-8000-000000000001','51000000-0000-4000-8000-000000000001','11000000-0000-4000-8000-000000000001','Tinjau administrasi','11000000-0000-4000-8000-000000000001');
 
 set local request.jwt.claim.sub = '11000000-0000-4000-8000-000000000002';
-select is((select count(*)::bigint from public.request_dispositions),1::bigint,'operator sees assigned disposition');
+select is((select count(*)::bigint from public.request_dispositions),1::bigint,'operator sees only their assigned disposition');
 update public.request_dispositions set status='done' where id=(select id from public.request_dispositions limit 1);
 select is((select count(*)::bigint from public.request_dispositions where status='done'),1::bigint,'assigned operator can complete own disposition');
 
