@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { ArrowLeft, ArrowRight, Building2, Fingerprint, Mail, MapPin, Phone, UserRound } from "lucide-react";
+import { ArrowLeft, ArrowRight, Fingerprint, Mail, MapPin, Phone, UserRound } from "lucide-react";
+import { SatuDesaLogo } from "@/components/brand/satudesa-logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -31,7 +32,7 @@ export default function RegisterPage() {
   return <main className="satudesa-register relative flex min-h-screen overflow-hidden bg-[#f5f8ff] px-5 py-6">
     <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_12%_12%,rgba(191,219,254,.7),transparent_35%),radial-gradient(ellipse_at_90%_90%,rgba(224,231,255,.8),transparent_35%)]"/>
     <div className="relative mx-auto flex min-h-[calc(100vh-3rem)] w-full max-w-6xl flex-col">
-      <header className="flex items-center justify-between"><Link href="/" className="flex items-center gap-3"><span className="flex size-10 items-center justify-center rounded-xl bg-blue-700 text-white"><Building2 size={21}/></span><b className="text-slate-950">SatuDesa</b></Link><Link href="/" className="flex items-center gap-2 text-xs text-slate-500"><ArrowLeft size={14}/> Beranda</Link></header>
+      <header className="flex items-center justify-between"><Link href="/" className="flex items-center gap-3"><SatuDesaLogo markClassName="h-10 w-10 shrink-0"/></Link><Link href="/" className="flex items-center gap-2 text-xs text-slate-500"><ArrowLeft size={14}/> Beranda</Link></header>
       <div className="flex flex-1 items-center justify-center py-10"><motion.section initial={{opacity:0,y:16}} animate={{opacity:1,y:0}} className="w-full max-w-xl rounded-[28px] border border-white bg-white p-7 shadow-[0_28px_90px_-38px_rgba(30,64,175,.3)] sm:p-10">
         <>
           <p className="text-[10px] font-bold uppercase tracking-[.2em] text-blue-700">Buat akun SatuDesa</p><h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-950">Daftar akun</h1><p className="mt-2 text-sm leading-6 text-slate-500">Lengkapi identitas sesuai dokumen resmi. Setelah mendaftar, Anda langsung membuat password akun.</p>
