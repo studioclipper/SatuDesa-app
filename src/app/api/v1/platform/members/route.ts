@@ -48,9 +48,13 @@ export async function POST(request: Request) {
   if (!supabaseUrl || !serviceKey) return NextResponse.json({ error: "Pengelolaan akun belum dikonfigurasi." }, { status: 503 });
   const adminDb = createClient(supabaseUrl, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } });
   const email = parsed.data.email.toLowerCase();
-  const { data: users, error: usersError } = await adminDb.auth.admin.listUsers({ page: 1, perPage: 1000 });
-  if (usersError) return NextResponse.json({ error: "Daftar akun tidak dapat diperiksa." }, { status: 502 });
-  const user = users.users.find((item) => item.email?.toLowerCase() === email);
+  let user: { id: string; email?: string } | undefined;
+  for (let page = 1; page <= 10 && !user; page += 1) {
+    const { data: users, error: usersError } = await adminDb.auth.admin.listUsers({ page, perPage: 1000 });
+    if (usersError) return NextResponse.json({ error: "Daftar akun tidak dapat diperiksa." }, { status: 502 });
+    user = users.users.find((item) => item.email?.toLowerCase() === email);
+    if (users.users.length < 1000) break;
+  }
   if (!user) return NextResponse.json({ error: "Akun dengan email tersebut belum terdaftar." }, { status: 404 });
   const db = await createSupabaseServerClient();
   const { data: village, error: villageError } = await db.from("villages").select("id").eq("code", parsed.data.villageCode).maybeSingle();
