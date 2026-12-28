@@ -37,7 +37,7 @@ export default function LoginPage() {
     }
   }
 
-  return <main className="relative flex min-h-screen overflow-hidden bg-[#f5f8ff]">
+  return <main className="satudesa-login relative flex min-h-screen overflow-hidden bg-[#f5f8ff]">
     <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_10%_15%,rgba(191,219,254,.7),transparent_36%),radial-gradient(ellipse_at_90%_85%,rgba(224,231,255,.8),transparent_36%)]"/>
     <div className="relative mx-auto flex min-h-screen w-full max-w-7xl flex-col px-5 py-6 lg:px-8">
       <header className="flex items-center justify-between"><Link href="/" className="flex items-center gap-3"><span className="flex size-10 items-center justify-center rounded-xl bg-blue-700 text-white"><Building2 size={21}/></span><span className="text-base font-bold tracking-tight text-slate-950">SatuDesa</span></Link><Link href="/" className="flex items-center gap-2 text-xs font-medium text-slate-500 hover:text-blue-700"><ArrowLeft size={14}/> Beranda</Link></header>
