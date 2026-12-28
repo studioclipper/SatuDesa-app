@@ -129,3 +129,10 @@ Remaining scope outside this dashboard PR:
 - Notification delivery and real-time updates.
 - Formal report templates/PDF exports (CSV is supported).
 - End-to-end testing with real accounts for all eight roles and a populated Preview database.
+
+## Visual refinement update (28 December 2026)
+- Refined the shared role-aware workspace with a civic-modern visual language: restrained forest-green accent, clearer information hierarchy, quieter surfaces, consistent borders/radii, and more legible data rows.
+- Applied the same visual tokens to sign-in so authentication and the portal feel like one product.
+- Added dark-mode refinements, responsive spacing for narrow screens, keyboard-visible focus, and reduced-motion handling.
+- Existing routes, API payloads, role gating, and authentication behavior are unchanged.
+- Reference note: the Pinterest short URL supplied for this task could not be opened by the available browser. This implementation is a coherent product-wide refinement based on SatuDesa's civic-service context, not a pixel-accurate recreation of the unseen pin. A screenshot of the pin is still needed for exact visual matching.
