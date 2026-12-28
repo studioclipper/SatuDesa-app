@@ -3,7 +3,7 @@ name: Deploy Supabase Preview Migrations
 on:
   push:
     branches:
-      - fix/register-explicit-public-schema
+      - fix/register-explicit-public-schema\n      - feat/satudesa-dashboard-redesign
     paths:
       - "supabase/migrations/**"
       - "supabase/config.toml"
@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   deploy:
-    if: github.ref == 'refs/heads/fix/register-explicit-public-schema'
+    if: github.ref == 'refs/heads/fix/register-explicit-public-schema' || github.ref == 'refs/heads/feat/satudesa-dashboard-redesign'
     runs-on: ubuntu-latest
     environment: preview
     timeout-minutes: 20
