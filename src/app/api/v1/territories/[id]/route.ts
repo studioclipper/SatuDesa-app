@@ -19,12 +19,19 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   const { id } = await params;
   const input = parsed.data;
   const db = await createSupabaseServerClient();
-  if (input.parentId) {
-    const { data: parent } = await db.from("territorial_units").select("id,unit_type").eq("id", input.parentId).eq("village_id", c.villageId).maybeSingle();
-    const targetType = input.unitType;
-    if (!parent || (targetType === "rw" && parent.unit_type !== "dusun") || (targetType === "rt" && parent.unit_type !== "rw")) {
-      return NextResponse.json({ error: "Wilayah induk tidak sesuai." }, { status: 400 });
-    }
+  const { data: existing } = await db.from("territorial_units").select("id,unit_type,parent_id")
+    .eq("id", id).eq("village_id", c.villageId).maybeSingle();
+  if (!existing) return NextResponse.json({ error: "Wilayah tidak ditemukan." }, { status: 404 });
+  const nextType = input.unitType ?? existing.unit_type;
+  const nextParentId = input.parentId !== undefined ? input.parentId : existing.parent_id;
+  if (nextType === "dusun" && nextParentId) return NextResponse.json({ error: "Dusun tidak boleh memiliki induk." }, { status: 400 });
+  if (nextType !== "dusun" && !nextParentId) return NextResponse.json({ error: "RW dan RT wajib memiliki wilayah induk." }, { status: 400 });
+  if (nextParentId) {
+    if (nextParentId === id) return NextResponse.json({ error: "Wilayah tidak dapat menjadi induk dirinya sendiri." }, { status: 400 });
+    const { data: parent } = await db.from("territorial_units").select("id,unit_type")
+      .eq("id", nextParentId).eq("village_id", c.villageId).maybeSingle();
+    const validParent = parent && ((nextType === "rw" && parent.unit_type === "dusun") || (nextType === "rt" && parent.unit_type === "rw"));
+    if (!validParent) return NextResponse.json({ error: "Wilayah induk tidak sesuai." }, { status: 400 });
   }
   const update = {
     ...(input.unitType ? { unit_type: input.unitType } : {}),
