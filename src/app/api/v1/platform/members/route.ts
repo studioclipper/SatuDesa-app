@@ -16,12 +16,15 @@ export async function GET() {
     ? await db.from("profiles").select("id,full_name").in("id", userIds)
     : { data: [] };
   const names = new Map((profiles ?? []).map((profile) => [profile.id, profile.full_name]));
-  const data = (memberships ?? []).map((item) => ({
-    id: item.id, user_id: item.user_id, village_id: item.village_id, role: item.role,
-    is_active: item.is_active, created_at: item.created_at,
-    full_name: names.get(item.user_id) ?? "Pengguna",
-    village_name: Array.isArray(item.villages) ? item.villages[0]?.name : item.villages?.name,
-    village_code: Array.isArray(item.villages) ? item.villages[0]?.code : item.villages?.code,
-  }));
+  const data = (memberships ?? []).map((item) => {
+    const village = item.villages as unknown as { name?: string; code?: string } | { name?: string; code?: string }[] | null;
+    return {
+      id: item.id, user_id: item.user_id, village_id: item.village_id, role: item.role,
+      is_active: item.is_active, created_at: item.created_at,
+      full_name: names.get(item.user_id) ?? "Pengguna",
+      village_name: Array.isArray(village) ? village[0]?.name : village?.name,
+      village_code: Array.isArray(village) ? village[0]?.code : village?.code,
+    };
+  });
   return NextResponse.json({ data });
 }
