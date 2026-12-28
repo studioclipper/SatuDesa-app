@@ -39,3 +39,10 @@ html[data-theme=dark] .dashboard-shell .border-slate-200 { border-color:#26354a 
 .satudesa-login section input:focus{border-color:#4a987a;box-shadow:0 0 0 3px rgba(35,131,101,.13)}
 @media(max-width:640px){.satudesa-login>div.relative{padding-inline:16px}.satudesa-login section{border-radius:16px!important}.satudesa-login section>div:last-child{padding:26px 20px}}
 @media(prefers-reduced-motion:reduce){.satudesa-login *{animation:none!important;transition:none!important}}
+
+
+/* Keep auth form controls above decorative background layers on touch devices. */
+.satudesa-login form,.satudesa-register form{position:relative;z-index:2;pointer-events:auto}
+.satudesa-login form button[type=submit],.satudesa-register form button[type=submit]{position:relative;z-index:3;pointer-events:auto;touch-action:manipulation;cursor:pointer}
+.satudesa-register:before{position:absolute;inset:0;z-index:0;pointer-events:none;content:"";background:linear-gradient(120deg,rgba(220,237,226,.75),transparent 48%),radial-gradient(ellipse at 92% 8%,rgba(191,220,203,.5),transparent 32%)}
+.satudesa-register>div.relative{position:relative;z-index:1}
