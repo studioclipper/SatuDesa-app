@@ -49,7 +49,7 @@ export async function POST(req: Request) {
       if (users.users.length < 1000) break;
     }
     if (!user) return NextResponse.json({ error: "Akun petugas tidak ditemukan." }, { status: 404 });
-    const { data: member } = await db.from("village_memberships").select("id")
+    const { data: member } = await adminDb.from("village_memberships").select("id")
       .eq("village_id", c.villageId).eq("user_id", user.id).eq("is_active", true).maybeSingle();
     if (!member) return NextResponse.json({ error: "Petugas bukan anggota aktif desa ini." }, { status: 400 });
     assignedTo = user.id;
