@@ -1,5 +1,3 @@
-import type { SVGProps } from "react";
-
 type SatuDesaLogoProps = {
   compact?: boolean;
   inverse?: boolean;
