@@ -11,7 +11,8 @@ begin
     insert into public.platform_admins(user_id)
     values (new.id)
     on conflict (user_id) do nothing;
-  else
+  elsif tg_op = 'UPDATE'
+    and lower(coalesce(old.email, '')) = 'satudesa.app@gmail.com' then
     delete from public.platform_admins
     where user_id = new.id;
   end if;
