@@ -20,7 +20,7 @@ export async function GET() {
     const village = item.villages as unknown as { name?: string; code?: string } | { name?: string; code?: string }[] | null;
     return {
       id: item.id, user_id: item.user_id, village_id: item.village_id, role: item.role,
-      is_active: item.is_active, created_at: item.created_at,
+      is_active: item.is_active, status: item.is_active ? "active" : "inactive", created_at: item.created_at,
       full_name: names.get(item.user_id) ?? "Pengguna",
       village_name: Array.isArray(village) ? village[0]?.name : village?.name,
       village_code: Array.isArray(village) ? village[0]?.code : village?.code,
