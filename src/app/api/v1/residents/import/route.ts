@@ -29,6 +29,7 @@ export async function POST(request: Request) {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!supabaseUrl || !serviceKey) return NextResponse.json({ error: "Layanan impor belum dikonfigurasi." }, { status: 503 });
+  try { hashNik("0000000000000000"); } catch { return NextResponse.json({ error: "Kunci enkripsi NIK belum dikonfigurasi atau formatnya tidak valid." }, { status: 503 }); }
 
   const db = createClient(supabaseUrl, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } });
   const territoryIds = [...new Set(parsed.data.rows.map(row => row.territoryId).filter((id): id is string => Boolean(id)))];
