@@ -1,5 +1,5 @@
 begin;
-select plan(11);
+select plan(12);
 
 select has_table('public', 'village_service_catalog', 'service catalogue table exists');
 select has_table('public', 'user_notifications', 'user notifications table exists');
