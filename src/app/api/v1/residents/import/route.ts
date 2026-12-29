@@ -31,6 +31,12 @@ export async function POST(request: Request) {
   if (!supabaseUrl || !serviceKey) return NextResponse.json({ error: "Layanan impor belum dikonfigurasi." }, { status: 503 });
 
   const db = createClient(supabaseUrl, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } });
+  const territoryIds = [...new Set(parsed.data.rows.map(row => row.territoryId).filter((id): id is string => Boolean(id)))];
+  if (territoryIds.length) {
+    const { data: validTerritories, error: territoryError } = await db.from("territorial_units").select("id").eq("village_id", context.villageId).in("id", territoryIds);
+    if (territoryError || (validTerritories ?? []).length !== territoryIds.length) return NextResponse.json({ error: "File berisi wilayah yang bukan milik desa akun ini." }, { status: 400 });
+  }
+
   const hashes = parsed.data.rows.map(row => hashNik(row.nik));
   const { data: existing, error: lookupError } = await db.from("residents")
     .select("nik_hash").eq("village_id", context.villageId).in("nik_hash", [...new Set(hashes)]);
