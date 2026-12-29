@@ -36,6 +36,10 @@ drop trigger if exists village_service_catalog_set_updated_at on public.village_
 create trigger village_service_catalog_set_updated_at before update on public.village_service_catalog
 for each row execute function public.set_updated_at();
 
+alter table public.residents add column if not exists nik_hash text;
+create unique index if not exists residents_village_nik_hash_unique
+  on public.residents(village_id, nik_hash) where nik_hash is not null;
+
 create table if not exists public.user_notifications (
   id uuid primary key default gen_random_uuid(),
   village_id uuid references public.villages(id) on delete cascade,
