@@ -36,6 +36,10 @@ drop trigger if exists village_service_catalog_set_updated_at on public.village_
 create trigger village_service_catalog_set_updated_at before update on public.village_service_catalog
 for each row execute function public.set_updated_at();
 
+drop trigger if exists service_catalog_audit_log on public.village_service_catalog;
+create trigger service_catalog_audit_log after insert or update or delete on public.village_service_catalog
+for each row execute function public.write_village_audit_log();
+
 alter table public.residents add column if not exists nik_hash text;
 create unique index if not exists residents_village_nik_hash_unique
   on public.residents(village_id, nik_hash) where nik_hash is not null;
