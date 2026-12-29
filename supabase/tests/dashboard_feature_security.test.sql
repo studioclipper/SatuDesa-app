@@ -1,5 +1,5 @@
 begin;
-select plan(12);
+select plan(16);
 
 select has_table('public', 'village_service_catalog', 'service catalogue table exists');
 select has_table('public', 'user_notifications', 'user notifications table exists');
@@ -44,8 +44,33 @@ select throws_ok($$update public.user_notifications set title='Tampered' where t
 
 set local request.jwt.claim.sub = '71000000-0000-4000-8000-000000000003';
 select is((select count(*)::bigint from public.village_service_catalog),0::bigint,'other village admin cannot read another village catalogue');
+select throws_ok($insert into public.village_service_catalog(village_id,code,name)
+values ('72000000-0000-4000-8000-000000000001','CROSS-VILLAGE','Tidak boleh lintas desa')$,
+'42501',null,'other village admin cannot write to another village catalogue');
 
 reset role;
+insert into public.service_requests(id,village_id,applicant_id,service_type,subject)
+values ('74000000-0000-4000-8000-000000000001','72000000-0000-4000-8000-000000000001',
+'71000000-0000-4000-8000-000000000002','surat','Permohonan uji notifikasi');
+insert into public.complaints(id,village_id,reporter_id,subject,description,category)
+values ('75000000-0000-4000-8000-000000000001','72000000-0000-4000-8000-000000000001',
+'71000000-0000-4000-8000-000000000002','Pengaduan uji notifikasi','Deskripsi uji','lingkungan');
+update public.service_requests set status='in_review' where id='74000000-0000-4000-8000-000000000001';
+select is((select count(*)::bigint from public.user_notifications
+  where recipient_id='71000000-0000-4000-8000-000000000002' and resource_type='service_request'
+    and resource_id='74000000-0000-4000-8000-000000000001'),1::bigint,
+  'service request status change creates one notification for applicant');
+update public.complaints set status='resolved' where id='75000000-0000-4000-8000-000000000001';
+select is((select count(*)::bigint from public.user_notifications
+  where recipient_id='71000000-0000-4000-8000-000000000002' and resource_type='complaint'
+    and resource_id='75000000-0000-4000-8000-000000000001'),1::bigint,
+  'complaint status change creates one notification for reporter');
+update public.service_requests set status='in_review' where id='74000000-0000-4000-8000-000000000001';
+select is((select count(*)::bigint from public.user_notifications
+  where recipient_id='71000000-0000-4000-8000-000000000002' and resource_type='service_request'
+    and resource_id='74000000-0000-4000-8000-000000000001'),1::bigint,
+  'unchanged service request status does not create duplicate notification');
+
 insert into public.residents(id,village_id,nik_masked,full_name,nik_hash)
 values ('73000000-0000-4000-8000-000000000001','72000000-0000-4000-8000-000000000001','********1234','Warga Hash Satu','test-hmac-duplicate');
 select throws_ok($$insert into public.residents(id,village_id,nik_masked,full_name,nik_hash)
