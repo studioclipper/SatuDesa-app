@@ -9,7 +9,7 @@ export async function GET() {
   const context = await getSessionContext();
   if (!context) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const db = await createSupabaseServerClient();
-  let query = db.from("announcements").select("id,title,summary,published_at,status,created_at").order("created_at", { ascending: false }).limit(50);
+  let query = db.from("announcements").select("id,title,summary,body,published_at,status,created_at").order("created_at", { ascending: false }).limit(50);
   if (context.villageId) query = query.eq("village_id", context.villageId);
   if (!["village_admin", "village_secretary"].includes(context.role)) query = query.eq("status", "published");
   const { data, error } = await query;

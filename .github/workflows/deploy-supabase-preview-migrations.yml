@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - fix/register-explicit-public-schema
+      - feat/satudesa-dashboard-redesign
+      - feat/satudesa-priority-workflows
     paths:
       - "supabase/migrations/**"
       - "supabase/config.toml"
@@ -19,7 +21,7 @@ concurrency:
 
 jobs:
   deploy:
-    if: github.ref == 'refs/heads/fix/register-explicit-public-schema'
+    if: github.ref == 'refs/heads/fix/register-explicit-public-schema' || github.ref == 'refs/heads/feat/satudesa-dashboard-redesign' || github.ref == 'refs/heads/feat/satudesa-priority-workflows'
     runs-on: ubuntu-latest
     environment: preview
     timeout-minutes: 20

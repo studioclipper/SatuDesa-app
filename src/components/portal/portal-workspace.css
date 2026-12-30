@@ -1,0 +1,65 @@
+/* SatuDesa civic workspace visual system */
+.satudesa-workspace{--sd-ink:#172b36;--sd-muted:#667b83;--sd-line:#e2eae7;--sd-accent:#176b55;--sd-accent-strong:#105542;--sd-soft:#eaf4ef;min-height:100dvh;background:#f3f7f5;color:var(--sd-ink);font-family:Arial,Helvetica,sans-serif}
+.satudesa-workspace aside{width:264px;border-color:var(--sd-line);background:#fbfdfc;box-shadow:10px 0 32px rgba(20,54,43,.035)}
+.satudesa-workspace aside>div:first-child{height:76px;border-color:var(--sd-line);padding-inline:22px}
+.satudesa-workspace aside>div:first-child a>span{background:var(--sd-accent)!important;border-radius:13px}
+.satudesa-workspace aside>div:nth-child(2){margin:18px 16px 14px;border-color:#dce8e2;background:#f1f6f3}
+.satudesa-workspace aside nav{padding:8px 12px}
+.satudesa-workspace aside nav button{min-height:44px;border-radius:10px;padding:0 13px;font-size:12px;font-weight:600;color:#52676c;transition:background .18s,color .18s,transform .18s}
+.satudesa-workspace aside nav button:hover{transform:translateX(2px);background:#f0f6f2;color:#1d5745}
+.satudesa-workspace aside nav button.bg-blue-50{background:#e5f1eb!important;color:#14583f!important;box-shadow:inset 3px 0 #238365}
+.satudesa-workspace aside nav button.bg-blue-50 svg{color:#176b55}
+.satudesa-workspace aside>div:last-child{border-color:var(--sd-line);padding:16px}
+.satudesa-workspace aside>div:last-child>div>span{background:#e2f0e8;color:#155b43}
+.satudesa-workspace header{height:76px;border-color:var(--sd-line);background:rgba(251,253,252,.94);box-shadow:0 4px 18px rgba(24,54,43,.035)}
+.satudesa-workspace header p{color:#82938f}
+.satudesa-workspace header h1{font-size:15px;letter-spacing:-.02em;color:#1c353c}
+.satudesa-workspace header button[aria-label="Ubah tema"]{border:1px solid var(--sd-line);border-radius:10px;color:#526b68}
+.satudesa-workspace header button[aria-label="Ubah tema"]:hover{background:#edf5f0}
+.satudesa-workspace main{max-width:1480px;padding:34px 38px 24px}
+.satudesa-workspace main>div:first-child{margin-bottom:26px}
+.satudesa-workspace main>div:first-child h2{font-size:clamp(24px,2.2vw,31px);font-weight:700;letter-spacing:-.045em;color:#17343a}
+.satudesa-workspace main>div:first-child p:last-child{font-size:13px;line-height:1.7;color:#6b7f80}
+.satudesa-workspace .sd-stat-card{position:relative;overflow:hidden;border:1px solid #e1ebe5!important;border-radius:15px!important;background:#fff!important;box-shadow:0 3px 12px rgba(25,67,48,.035)!important;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+.satudesa-workspace .sd-stat-card:hover{transform:translateY(-2px);border-color:#c8ddd1!important;box-shadow:0 10px 24px rgba(25,67,48,.075)!important}
+.satudesa-workspace .sd-stat-card:after{position:absolute;right:-30px;top:-34px;width:105px;height:105px;border-radius:50%;background:#eff6f1;content:""}
+.satudesa-workspace .sd-stat-card>span{font-size:12px;font-weight:600;color:#71837e}
+.satudesa-workspace .sd-stat-card>b{font-size:31px;letter-spacing:-.055em;color:#173c35}
+.satudesa-workspace main>section{overflow:hidden;border:1px solid #e1eae5!important;border-radius:15px!important;background:#fff;box-shadow:0 4px 18px rgba(23,60,43,.035)!important}
+.satudesa-workspace main>section>div:first-child{background:#fbfdfc!important;border-color:#e7eeea!important}
+.satudesa-workspace main>section h3{font-size:14px;letter-spacing:-.015em;color:#203b3c}
+.satudesa-workspace main>section>div.divide-y>div{min-height:74px;transition:background .15s ease}
+.satudesa-workspace main>section>div.divide-y>div:hover{background:#f7faf8}
+.satudesa-workspace input,.satudesa-workspace textarea,.satudesa-workspace select{min-height:42px;border-color:#d8e4dd;border-radius:9px;background:#fff;color:#233b3b;outline:none;transition:border-color .15s,box-shadow .15s}
+.satudesa-workspace input::placeholder,.satudesa-workspace textarea::placeholder{color:#98a8a2}
+.satudesa-workspace input:focus,.satudesa-workspace textarea:focus,.satudesa-workspace select:focus{border-color:#4a987a;box-shadow:0 0 0 3px rgba(35,131,101,.13)}
+.satudesa-workspace button:focus-visible,.satudesa-workspace a:focus-visible{outline:3px solid rgba(35,131,101,.4);outline-offset:2px}
+.satudesa-workspace .bg-blue-700,.satudesa-workspace button[class*="bg-blue-700"]{background:#176b55!important;color:white!important}
+.satudesa-workspace .bg-blue-700:hover,.satudesa-workspace button[class*="bg-blue-700"]:hover{background:#105542!important}
+.satudesa-workspace .text-blue-700,.satudesa-workspace .text-blue-800{color:#176b55!important}
+.satudesa-workspace .bg-blue-50{background:#eaf4ef!important}
+.satudesa-workspace .border-blue-100{border-color:#d3e6da!important}
+.satudesa-workspace .rounded-2xl{border-radius:15px}
+.satudesa-workspace footer{color:#8b9a95}
+html[data-theme=dark] .satudesa-workspace{--sd-ink:#e4eee9;--sd-muted:#a6b8af;--sd-line:#263d36;background:#0d1917;color:#e4eee9}
+html[data-theme=dark] .satudesa-workspace aside{background:#111f1c;border-color:#263d36;box-shadow:none}
+html[data-theme=dark] .satudesa-workspace aside>div:nth-child(2){background:#182923;border-color:#2a4539}
+html[data-theme=dark] .satudesa-workspace aside nav button{color:#afc0b8}
+html[data-theme=dark] .satudesa-workspace aside nav button:hover{background:#1b3028;color:#e7f3ec}
+html[data-theme=dark] .satudesa-workspace aside nav button.bg-blue-50{background:#1c3b2f!important;color:#c4ead5!important;box-shadow:inset 3px 0 #5ca987}
+html[data-theme=dark] .satudesa-workspace aside>div:last-child{border-color:#263d36}
+html[data-theme=dark] .satudesa-workspace header{background:rgba(17,31,28,.94);border-color:#263d36}
+html[data-theme=dark] .satudesa-workspace header h1,html[data-theme=dark] .satudesa-workspace main>div:first-child h2{color:#e5f0e9}
+html[data-theme=dark] .satudesa-workspace header button[aria-label="Ubah tema"]{border-color:#344c42;color:#c0d1c8}
+html[data-theme=dark] .satudesa-workspace .sd-stat-card{background:#14241f!important;border-color:#2a4037!important}
+html[data-theme=dark] .satudesa-workspace .sd-stat-card:after{background:#1b342a}
+html[data-theme=dark] .satudesa-workspace .sd-stat-card>b{color:#e6f2ea}
+html[data-theme=dark] .satudesa-workspace main>section{background:#14241f;border-color:#2a4037!important}
+html[data-theme=dark] .satudesa-workspace main>section>div:first-child{background:#182923!important;border-color:#2a4037!important}
+html[data-theme=dark] .satudesa-workspace main>section h3{color:#e0eee5}
+html[data-theme=dark] .satudesa-workspace main>section>div.divide-y>div:hover{background:#1b3028}
+html[data-theme=dark] .satudesa-workspace input,html[data-theme=dark] .satudesa-workspace textarea,html[data-theme=dark] .satudesa-workspace select{background:#14241f;color:#e2eee7;border-color:#385247}
+html[data-theme=dark] .satudesa-workspace .bg-blue-50{background:#1c3b2f!important}
+@media(max-width:1023px){.satudesa-workspace aside{width:min(290px,86vw)}.satudesa-workspace main{padding:26px 24px 22px}}
+@media(max-width:640px){.satudesa-workspace main{padding:22px 15px 18px}.satudesa-workspace main>div:first-child{align-items:flex-start;margin-bottom:20px}.satudesa-workspace main>div:first-child h2{font-size:24px}.satudesa-workspace .sd-stat-card{padding:16px}.satudesa-workspace .sd-stat-card>b{font-size:27px}.satudesa-workspace header{height:68px;padding-inline:14px}.satudesa-workspace header h1{font-size:14px}.satudesa-workspace main>section{border-radius:12px!important}.satudesa-workspace main>section>div.divide-y>div{align-items:flex-start;padding:14px}.satudesa-workspace main>section>div.divide-y>div>div:last-child{width:100%;justify-content:flex-start}.satudesa-workspace input,.satudesa-workspace textarea,.satudesa-workspace select{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.satudesa-workspace *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}

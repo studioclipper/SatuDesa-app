@@ -96,3 +96,59 @@
 4. Implement secretary/operator/hamlet/RT-RW pages.
 5. Implement citizen self-service pages.
 6. Run lint, typecheck, production build, and verify all role routes and mobile breakpoints.
+
+
+## Implementation status (PR #16)
+
+The current implementation includes the shared role-aware portal shell, Shadcn Button/Card primitives, responsive navigation, dark mode, searchable/filterable lists, record detail panels, and server-side role checks.
+
+Implemented data workflows:
+- Platform: village create/edit/activate/deactivate; membership create and activate/deactivate; audit log.
+- Residents and territory units: create, edit, delete (resident deletion restricted to village admins); NIK is encrypted at rest and masked in list responses. Sensitive resident fields are returned only to village admins/operators.
+- Service requests: submit, list, approve/reject/return for revision, and processing transitions.
+- Complaints: submit, list, review, resolve, and reject.
+- Announcements: create, edit, publish, and archive.
+- Documents: upload and authorized download.
+- Correspondence: incoming/outgoing register, edit, status changes, archive, and delete.
+- Dispositions: create against a service request, assign to an active staff member by email, set due date, and update task status. Assigned operators can update their own tasks.
+- Territory reports: scoped report submission for hamlet/RT-RW roles and review by village admin/secretary.
+- Reports: date range filters, daily activity trend and CSV export.
+
+Database additions are committed as Supabase migrations:
+- `20261228100000_correspondence_and_dispositions.sql`
+- `20261228100500_dashboard_maintenance_grants.sql`
+- `20261228101000_disposition_operator_updates.sql`
+- `20261228102000_territory_reports.sql`
+
+The preview database migration workflow is not automatically executed by this PR's CI. The migration validation workflow rebuilds a local Supabase database and runs pgTAP/lint checks. The actual Preview Supabase project must receive these migrations before the new correspondence, disposition, and territory-report endpoints can work there.
+
+Remaining scope outside this dashboard PR:
+- Document file preview and folder management (uploads/downloads are supported).
+- Resident family relationship screens and bulk import.
+- Full service catalog, configurable requirements and request attachments.
+- Notification delivery and real-time updates.
+- Formal report templates/PDF exports (CSV is supported).
+- End-to-end testing with real accounts for all eight roles and a populated Preview database.
+
+## Visual refinement update (28 December 2026)
+- Refined the shared role-aware workspace with a civic-modern visual language: restrained forest-green accent, clearer information hierarchy, quieter surfaces, consistent borders/radii, and more legible data rows.
+- Applied the same visual tokens to sign-in so authentication and the portal feel like one product.
+- Added dark-mode refinements, responsive spacing for narrow screens, keyboard-visible focus, and reduced-motion handling.
+- Existing routes, API payloads, role gating, and authentication behavior are unchanged.
+- Reference note: the Pinterest short URL supplied for this task could not be opened by the available browser. This implementation is a coherent product-wide refinement based on SatuDesa's civic-service context, not a pixel-accurate recreation of the unseen pin. A screenshot of the pin is still needed for exact visual matching.
+
+
+## Priority workflow implementation (29 December 2026)
+
+The follow-up dashboard branch adds these workflows on top of the role-aware workspace:
+
+- **Village service catalogue:** village admins can create and edit service definitions with a code, description, requirements (one per line), estimated processing days, fee amount, and active state. Citizens select an active service when submitting a request; the form shows requirements, estimated time, and fee. Existing requests remain compatible because the catalogue reference is nullable.
+- **In-app notifications:** request and complaint status changes create a notification for the applicant/reporter. Users can read their own notification inbox and mark one or all items as read. This is an in-app inbox, not SMS/email or real-time push delivery.
+- **Resident CSV import:** village admins and operators can import up to 500 residents per batch. CSV headers must include `nik` and `nama_lengkap`; optional columns are `no_kk`, `jenis_kelamin` (L/P or male/female), `tanggal_lahir` (YYYY-MM-DD), `alamat`, and `no_hp`. NIK is encrypted and HMAC-hashed; duplicates within the batch and against records with a stored hash are skipped. Historical resident records created before the hash migration are not automatically backfilled and may need a controlled deduplication pass.
+- **Document preview:** authorized users can preview PDF, PNG, JPEG, and WebP files inline. Other file types remain download-only.
+
+### Preview environment prerequisites
+
+Apply migration `20261229120000_service_catalog_notifications.sql` to the Preview Supabase project before testing the new service catalogue or notification endpoints. The resident import endpoint requires `SUPABASE_SERVICE_ROLE_KEY` and `NIK_ENCRYPTION_KEY` in the Preview server environment. Never expose the service-role key in a `NEXT_PUBLIC_*` variable.
+
+The implementation does not merge to `main`. Complete lint, typecheck, build, database migration validation, and role-based end-to-end testing before promoting it.

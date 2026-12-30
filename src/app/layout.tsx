@@ -8,6 +8,7 @@ export const metadata: Metadata = {
   },
   description:
     "Platform terpadu untuk administrasi pemerintahan desa dan pelayanan masyarakat.",
+  icons: { icon: "/satudesa-icon.svg", shortcut: "/satudesa-icon.svg" },
 };
 
 export default function RootLayout({
