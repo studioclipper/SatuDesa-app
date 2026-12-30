@@ -136,3 +136,19 @@ Remaining scope outside this dashboard PR:
 - Added dark-mode refinements, responsive spacing for narrow screens, keyboard-visible focus, and reduced-motion handling.
 - Existing routes, API payloads, role gating, and authentication behavior are unchanged.
 - Reference note: the Pinterest short URL supplied for this task could not be opened by the available browser. This implementation is a coherent product-wide refinement based on SatuDesa's civic-service context, not a pixel-accurate recreation of the unseen pin. A screenshot of the pin is still needed for exact visual matching.
+
+
+## Priority workflow implementation (29 December 2026)
+
+The follow-up dashboard branch adds these workflows on top of the role-aware workspace:
+
+- **Village service catalogue:** village admins can create and edit service definitions with a code, description, requirements (one per line), estimated processing days, fee amount, and active state. Citizens select an active service when submitting a request; the form shows requirements, estimated time, and fee. Existing requests remain compatible because the catalogue reference is nullable.
+- **In-app notifications:** request and complaint status changes create a notification for the applicant/reporter. Users can read their own notification inbox and mark one or all items as read. This is an in-app inbox, not SMS/email or real-time push delivery.
+- **Resident CSV import:** village admins and operators can import up to 500 residents per batch. CSV headers must include `nik` and `nama_lengkap`; optional columns are `no_kk`, `jenis_kelamin` (L/P or male/female), `tanggal_lahir` (YYYY-MM-DD), `alamat`, and `no_hp`. NIK is encrypted and HMAC-hashed; duplicates within the batch and against records with a stored hash are skipped. Historical resident records created before the hash migration are not automatically backfilled and may need a controlled deduplication pass.
+- **Document preview:** authorized users can preview PDF, PNG, JPEG, and WebP files inline. Other file types remain download-only.
+
+### Preview environment prerequisites
+
+Apply migration `20261229120000_service_catalog_notifications.sql` to the Preview Supabase project before testing the new service catalogue or notification endpoints. The resident import endpoint requires `SUPABASE_SERVICE_ROLE_KEY` and `NIK_ENCRYPTION_KEY` in the Preview server environment. Never expose the service-role key in a `NEXT_PUBLIC_*` variable.
+
+The implementation does not merge to `main`. Complete lint, typecheck, build, database migration validation, and role-based end-to-end testing before promoting it.

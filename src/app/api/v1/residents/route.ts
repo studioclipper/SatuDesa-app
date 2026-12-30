@@ -3,7 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { getSessionContext } from "@/lib/auth/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { encryptNik, maskNik } from "@/lib/security/nik";
+import { encryptNik, hashNik, maskNik } from "@/lib/security/nik";
 
 const createSchema = z.object({
   nik: z.string().trim().regex(/^\d{16}$/, "NIK harus terdiri dari 16 digit."),
@@ -53,11 +53,12 @@ export async function POST(req: Request) {
     const adminDb = createClient(supabaseUrl, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } });
     const { data, error } = await adminDb.from("residents").insert({
       village_id: c.villageId, territory_id: input.territoryId ?? null,
-      nik_encrypted: encryptNik(input.nik), nik_masked: maskNik(input.nik),
+      nik_hash: hashNik(input.nik), nik_encrypted: encryptNik(input.nik), nik_masked: maskNik(input.nik),
       full_name: input.fullName, family_number: input.familyNumber || null,
       gender: input.gender || null, birth_date: input.birthDate || null,
       address: input.address || null, phone: input.phone || null,
     }).select("id,nik_masked,full_name,family_number,gender,territory_id,updated_at").single();
+    if (error?.code === "23505") return NextResponse.json({ error: "NIK sudah terdaftar di desa ini." }, { status: 409 });
     if (error) return NextResponse.json({ error: "Data penduduk gagal disimpan." }, { status: 400 });
     return NextResponse.json({ data }, { status: 201 });
   } catch (error) {
