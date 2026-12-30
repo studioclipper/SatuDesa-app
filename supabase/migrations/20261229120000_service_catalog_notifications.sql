@@ -43,6 +43,9 @@ for each row execute function public.write_village_audit_log();
 alter table public.residents add column if not exists nik_hash text;
 create unique index if not exists residents_village_nik_hash_unique
   on public.residents(village_id, nik_hash) where nik_hash is not null;
+grant select (nik_hash) on public.residents to authenticated;
+grant insert (nik_hash) on public.residents to authenticated;
+grant update (nik_hash) on public.residents to authenticated;
 
 create table if not exists public.user_notifications (
   id uuid primary key default gen_random_uuid(),
