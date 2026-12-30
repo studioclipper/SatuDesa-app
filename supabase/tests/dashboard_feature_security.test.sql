@@ -59,25 +59,32 @@ values ('75000000-0000-4000-8000-000000000001','72000000-0000-4000-8000-00000000
 set local role authenticated;
 set local request.jwt.claim.sub = '71000000-0000-4000-8000-000000000001';
 update public.service_requests set status='in_review' where id='74000000-0000-4000-8000-000000000001';
+reset role;
 select is((select count(*)::bigint from public.user_notifications
   where recipient_id='71000000-0000-4000-8000-000000000002' and resource_type='service_request'
     and resource_id='74000000-0000-4000-8000-000000000001'),1::bigint,
   'service request status change creates one notification for applicant');
+set local role authenticated;
+set local request.jwt.claim.sub = '71000000-0000-4000-8000-000000000001';
 update public.complaints set status='resolved' where id='75000000-0000-4000-8000-000000000001';
+reset role;
 select is((select count(*)::bigint from public.user_notifications
   where recipient_id='71000000-0000-4000-8000-000000000002' and resource_type='complaint'
     and resource_id='75000000-0000-4000-8000-000000000001'),1::bigint,
   'complaint status change creates one notification for reporter');
+set local role authenticated;
+set local request.jwt.claim.sub = '71000000-0000-4000-8000-000000000001';
 update public.service_requests set status='in_review' where id='74000000-0000-4000-8000-000000000001';
+reset role;
 select is((select count(*)::bigint from public.user_notifications
   where recipient_id='71000000-0000-4000-8000-000000000002' and resource_type='service_request'
     and resource_id='74000000-0000-4000-8000-000000000001'),1::bigint,
   'unchanged service request status does not create duplicate notification');
 
-insert into public.residents(id,village_id,nik_masked,full_name,nik_hash)
-values ('73000000-0000-4000-8000-000000000001','72000000-0000-4000-8000-000000000001','********1234','Warga Hash Satu','test-hmac-duplicate');
-select throws_ok($$insert into public.residents(id,village_id,nik_masked,full_name,nik_hash)
-values ('73000000-0000-4000-8000-000000000002','72000000-0000-4000-8000-000000000001','********1234','Warga Hash Duplikat','test-hmac-duplicate')$$,'23505',null,'duplicate NIK hash is rejected within the same village');
+insert into public.residents(village_id,nik_masked,full_name,nik_hash)
+values ('72000000-0000-4000-8000-000000000001','********1234','Warga Hash Satu','test-hmac-duplicate');
+select throws_ok($$insert into public.residents(village_id,nik_masked,full_name,nik_hash)
+values ('72000000-0000-4000-8000-000000000001','********1234','Warga Hash Duplikat','test-hmac-duplicate')$$,'23505',null,'duplicate NIK hash is rejected within the same village');
 
 select * from finish();
 rollback;
