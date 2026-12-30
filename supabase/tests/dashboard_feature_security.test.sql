@@ -44,8 +44,8 @@ select throws_ok($$update public.user_notifications set title='Tampered' where t
 
 set local request.jwt.claim.sub = '71000000-0000-4000-8000-000000000003';
 select is((select count(*)::bigint from public.village_service_catalog),0::bigint,'other village admin cannot read another village catalogue');
-select throws_ok($insert into public.village_service_catalog(village_id,code,name)
-values ('72000000-0000-4000-8000-000000000001','CROSS-VILLAGE','Tidak boleh lintas desa')$,
+select throws_ok($$insert into public.village_service_catalog(village_id,code,name)
+values ('72000000-0000-4000-8000-000000000001','CROSS-VILLAGE','Tidak boleh lintas desa')$$,
 '42501',null,'other village admin cannot write to another village catalogue');
 
 reset role;
