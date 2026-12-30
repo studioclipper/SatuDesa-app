@@ -55,6 +55,9 @@ values ('74000000-0000-4000-8000-000000000001','72000000-0000-4000-8000-00000000
 insert into public.complaints(id,village_id,reporter_id,subject,description,category)
 values ('75000000-0000-4000-8000-000000000001','72000000-0000-4000-8000-000000000001',
 '71000000-0000-4000-8000-000000000002','Pengaduan uji notifikasi','Deskripsi uji','lingkungan');
+
+set local role authenticated;
+set local request.jwt.claim.sub = '71000000-0000-4000-8000-000000000001';
 update public.service_requests set status='in_review' where id='74000000-0000-4000-8000-000000000001';
 select is((select count(*)::bigint from public.user_notifications
   where recipient_id='71000000-0000-4000-8000-000000000002' and resource_type='service_request'
