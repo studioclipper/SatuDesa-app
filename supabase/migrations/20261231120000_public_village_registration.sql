@@ -24,6 +24,8 @@ create index if not exists village_registration_status_created_idx
   on public.village_registration_requests(status, created_at desc);
 create unique index if not exists village_registration_pending_code_uidx
   on public.village_registration_requests(lower(village_code)) where status = 'pending';
+create unique index if not exists village_registration_pending_name_district_uidx
+  on public.village_registration_requests(lower(village_name), lower(district_name)) where status = 'pending';
 alter table public.village_registration_requests enable row level security;
 revoke all on public.village_registration_requests from anon, authenticated;
 grant select, insert, update, delete on public.village_registration_requests to service_role;
