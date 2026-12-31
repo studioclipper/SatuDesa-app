@@ -12,7 +12,7 @@ const panelClass="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dar
 export function FinanceWorkspace({role}:{role:string}){
  const [data,setData]=useState<Payload|null>(null),[year,setYear]=useState(new Date().getFullYear()),[tab,setTab]=useState<"overview"|"budgets"|"transactions">("overview"),[modal,setModal]=useState<"budget"|"transaction"|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(""),[success,setSuccess]=useState("");
  const load=useCallback(async()=>{setBusy(true);setError("");try{const response=await fetch("/api/v1/finance?year="+year);const result=await response.json();if(!response.ok)throw new Error(result.error??"Data keuangan gagal dimuat.");setData(result);}catch(e){setError(e instanceof Error?e.message:"Terjadi kesalahan.");}finally{setBusy(false);}},[year]);
- useEffect(()=>{void load();},[load]);
+ useEffect(()=>{void Promise.resolve().then(load);},[load]);
  const canBudget=["village_admin","village_secretary"].includes(role),canRecord=["village_admin","village_secretary","operator"].includes(role),canApprove=["village_admin","village_head"].includes(role);
  const expenditure=data?.budgets.filter(b=>b.category==="expenditure").reduce((sum,b)=>sum+Number(b.budget_amount),0)??0;
  const used=data?.transactions.filter(t=>t.status==="approved"&&t.transaction_type==="expense").reduce((sum,t)=>sum+Number(t.amount),0)??0;
