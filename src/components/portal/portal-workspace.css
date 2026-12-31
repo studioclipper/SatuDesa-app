@@ -63,3 +63,17 @@ html[data-theme=dark] .satudesa-workspace .bg-blue-50{background:#1c3b2f!importa
 @media(max-width:1023px){.satudesa-workspace aside{width:min(290px,86vw)}.satudesa-workspace main{padding:26px 24px 22px}}
 @media(max-width:640px){.satudesa-workspace main{padding:22px 15px 18px}.satudesa-workspace main>div:first-child{align-items:flex-start;margin-bottom:20px}.satudesa-workspace main>div:first-child h2{font-size:24px}.satudesa-workspace .sd-stat-card{padding:16px}.satudesa-workspace .sd-stat-card>b{font-size:27px}.satudesa-workspace header{height:68px;padding-inline:14px}.satudesa-workspace header h1{font-size:14px}.satudesa-workspace main>section{border-radius:12px!important}.satudesa-workspace main>section>div.divide-y>div{align-items:flex-start;padding:14px}.satudesa-workspace main>section>div.divide-y>div>div:last-child{width:100%;justify-content:flex-start}.satudesa-workspace input,.satudesa-workspace textarea,.satudesa-workspace select{font-size:14px}}
 @media(prefers-reduced-motion:reduce){.satudesa-workspace *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+
+/* Accessible portal dialogs: create, edit and detail */
+.satudesa-workspace .sd-modal-backdrop{position:fixed;inset:0;z-index:80;display:grid;place-items:center;overflow-y:auto;padding:20px;background:rgba(10,25,20,.58);backdrop-filter:blur(7px);animation:sd-backdrop-in .18s ease-out}
+.satudesa-workspace .sd-modal-panel{width:min(100%,680px);max-height:min(88dvh,900px);overflow-y:auto;border:1px solid #dce9e1;border-radius:20px;background:#fff;padding:24px;box-shadow:0 28px 90px rgba(0,0,0,.24);animation:sd-modal-in .22s cubic-bezier(.2,.8,.2,1)}
+.satudesa-workspace .sd-modal-close{display:grid;place-items:center;width:36px;height:36px;flex:none;border:1px solid #dce8e1;border-radius:11px;background:#f6faf7;color:#36564a;font-size:24px;line-height:1;transition:transform .16s,background .16s}
+.satudesa-workspace .sd-modal-close:hover{transform:rotate(5deg) scale(1.04);background:#e8f3ec}
+.satudesa-workspace .sd-modal-panel form>button[type=submit]{min-height:44px;justify-self:start;margin-top:8px}
+@keyframes sd-backdrop-in{from{opacity:0}to{opacity:1}}
+@keyframes sd-modal-in{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+html[data-theme=dark] .satudesa-workspace .sd-modal-panel{border-color:#345044;background:#14241f}
+html[data-theme=dark] .satudesa-workspace .sd-modal-close{border-color:#385247;background:#1b3028;color:#d7e8dd}
+@media(max-width:640px){.satudesa-workspace .sd-modal-backdrop{align-items:end;padding:8px}.satudesa-workspace .sd-modal-panel{width:100%;max-height:92dvh;border-radius:18px 18px 12px 12px;padding:18px}}
+@media(prefers-reduced-motion:reduce){.satudesa-workspace .sd-modal-backdrop,.satudesa-workspace .sd-modal-panel{animation:none}}
