@@ -69,7 +69,6 @@ export default function RegisterVillagePage() {
             <Button type="submit" disabled={busy} className="h-12 w-full rounded-xl bg-blue-700 text-white hover:bg-blue-800">{busy?"Mengirim pengajuan...":"Kirim pendaftaran desa"} <ArrowRight size={16} /></Button>
             <p className="text-center text-[10px] leading-5 text-slate-400">Dengan mengirim formulir, Anda menyatakan data yang diberikan benar. Pengajuan harus diverifikasi sebelum akses desa diaktifkan.</p>
           </form>
-          {success&&<p className="mt-4 text-center text-xs text-emerald-700">Pengajuan terkirim.</p>}
           <p className="mt-5 text-center text-xs text-slate-500">Sudah memiliki akun? <Link href="/login" className="font-bold text-blue-700">Masuk</Link></p>
         </motion.section>
       </div>
