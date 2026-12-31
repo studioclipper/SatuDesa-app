@@ -47,7 +47,7 @@ create policy finance_budgets_manage on public.village_finance_budgets for all t
 using (app_private.is_platform_admin() or app_private.has_role(village_id,array['village_admin','village_secretary']))
 with check (app_private.is_platform_admin() or app_private.has_role(village_id,array['village_admin','village_secretary']));
 create policy finance_transactions_read on public.village_finance_transactions for select to authenticated
-using (app_private.is_platform_admin() or app_private.is_village_member(village_id));
+using (app_private.is_platform_admin() or app_private.has_role(village_id,array['village_admin','village_head','village_secretary','operator']));
 create policy finance_transactions_create on public.village_finance_transactions for insert to authenticated
 with check (
   created_by = (select auth.uid())
