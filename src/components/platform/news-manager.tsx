@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, CalendarClock, CheckCircle2, Eye, FilePlus2, MessageCircle, Newspaper, Pencil, Pin, Plus, Search, Send, Trash2, X } from "lucide-react";
+import { ArrowLeft, CalendarClock, CheckCircle2, Eye, MessageCircle, Newspaper, Pencil, Pin, Plus, Search, Send, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 

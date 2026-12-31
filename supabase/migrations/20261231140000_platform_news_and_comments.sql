@@ -49,7 +49,7 @@ with check ((select app_private.is_platform_admin()));
 
 drop policy if exists news_comments_public_read on public.news_comments;
 create policy news_comments_public_read on public.news_comments for select to anon, authenticated
-using (status = 'approved' and exists (select 1 from public.news_articles a where a.id = article_id and a.status = 'published' and a.published_at <= now()));
+using ((status = 'approved' and exists (select 1 from public.news_articles a where a.id = article_id and a.status = 'published' and a.published_at <= now())) or (select auth.uid()) = user_id);
 drop policy if exists news_comments_member_insert on public.news_comments;
 create policy news_comments_member_insert on public.news_comments for insert to authenticated
 with check (
