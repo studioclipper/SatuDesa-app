@@ -72,3 +72,39 @@ html[data-theme=dark] .dashboard-shell .border-slate-200 { border-color:#26354a 
 .satudesa-public [class~="hover:border-blue-200"]:hover{border-color:#b8d8c5!important}
 @media(max-width:640px){.satudesa-auth-page>section{border-radius:16px!important}.satudesa-auth-page{padding-top:28px;padding-bottom:28px}}
 @media(prefers-reduced-motion:reduce){.satudesa-public *,.satudesa-auth-page *{animation:none!important;transition:none!important}}
+
+
+/* Global interaction layer — shared across public, auth and role workspaces. */
+:root{--sd-ease:cubic-bezier(.2,.75,.25,1);--sd-ring:rgba(23,107,85,.16)}
+@keyframes sd-fade-up{from{opacity:0;transform:translate3d(0,12px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@keyframes sd-spin{to{transform:rotate(360deg)}}
+@keyframes sd-pulse{0%,100%{opacity:1}50%{opacity:.55}}
+@keyframes sd-modal-in{from{opacity:0;transform:translate3d(0,10px,0) scale(.985)}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}
+@keyframes sd-overlay-in{from{opacity:0}to{opacity:1}}
+@keyframes sd-progress{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}
+button,a,[role=button]{-webkit-tap-highlight-color:transparent}
+button:not(:disabled),[role=button]{transition:transform .18s var(--sd-ease),box-shadow .2s var(--sd-ease),background-color .2s ease,border-color .2s ease,color .2s ease}
+button:not(:disabled):active,[role=button]:active{transform:scale(.975)}
+button:focus-visible,a:focus-visible,[role=button]:focus-visible{outline:3px solid rgba(23,107,85,.35);outline-offset:3px}
+a{transition:color .18s ease,opacity .18s ease}
+input,textarea,select{transition:border-color .18s ease,box-shadow .18s ease,background-color .18s ease}
+input:focus-visible,textarea:focus-visible,select:focus-visible{outline:none;border-color:#4a987a;box-shadow:0 0 0 4px var(--sd-ring)}
+form [role=alert]{animation:sd-fade-up .22s var(--sd-ease) both}
+form button[aria-busy=true]{cursor:progress}
+form button[aria-busy=true] svg{animation:sd-spin .8s linear infinite}
+[data-state=open][role=dialog],[data-state=open][data-radix-dialog-content]{animation:sd-modal-in .22s var(--sd-ease) both}
+[data-state=open][data-radix-dialog-overlay]{animation:sd-overlay-in .18s ease-out both}
+[role=progressbar]{overflow:hidden;position:relative}
+[role=progressbar]:after{content:"";position:absolute;inset:0 auto 0 0;width:35%;background:currentColor;opacity:.18;animation:sd-progress 1.15s ease-in-out infinite}
+.dashboard-shell main>div,.dashboard-shell main>section{animation:sd-fade-up .38s var(--sd-ease) both}
+.dashboard-shell .dashboard-panel{transition:box-shadow .22s ease,border-color .22s ease,transform .22s var(--sd-ease)}
+.dashboard-shell .dashboard-panel:hover{border-color:#d2ded8}
+.satudesa-auth-page>section,.satudesa-login section,.satudesa-register section{animation:sd-fade-up .42s var(--sd-ease) both}
+.satudesa-auth-page input:focus,.satudesa-login input:focus,.satudesa-register input:focus,.satudesa-register textarea:focus{border-color:#4a987a;box-shadow:0 0 0 4px rgba(23,107,85,.12)}
+/* Native dialog and popup surfaces used by interactive forms. */
+dialog{border:1px solid var(--border);border-radius:20px;padding:0;max-width:min(92vw,560px);max-height:min(88dvh,760px);color:var(--foreground);background:var(--surface);box-shadow:0 28px 90px -35px rgba(15,23,42,.35)}
+dialog::backdrop{background:rgba(15,23,42,.48);backdrop-filter:blur(4px);animation:sd-overlay-in .18s ease-out}
+dialog[open]{animation:sd-modal-in .22s var(--sd-ease) both}
+[popover]{border:1px solid var(--border);border-radius:16px;padding:16px;background:var(--surface);color:var(--foreground);box-shadow:0 18px 48px -24px rgba(15,23,42,.3)}
+[popover]:popover-open{animation:sd-modal-in .18s var(--sd-ease) both}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
