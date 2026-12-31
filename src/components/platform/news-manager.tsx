@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, CalendarClock, CheckCircle2, Eye, MessageCircle, Newspaper, Pencil, Pin, Plus, Search, Send, Trash2, X } from "lucide-react";
+import { ArrowLeft, CalendarClock, CheckCircle2, Eye, MessageCircle, Newspaper, Pencil, Pin, Plus, Search, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { Card } from "@/components/ui/card";
@@ -43,7 +43,7 @@ export function NewsManager() {
     } catch (error) { setNotice(error instanceof Error ? error.message : "Terjadi kesalahan."); }
     finally { setLoading(false); }
   },[]);
-  useEffect(() => { void load(); },[load]);
+  useEffect(() => { void Promise.resolve().then(load); },[load]);
 
   const visibleArticles = useMemo(() => articles.filter(a => (filter === "all" || a.status === filter) && (a.title+" "+a.category+" "+a.slug).toLowerCase().includes(search.toLowerCase())),[articles,filter,search]);
   const visibleComments = comments.filter(c => (filter === "all" || c.status === filter) && (c.body+" "+(c.profiles?.full_name ?? "")).toLowerCase().includes(search.toLowerCase()));
