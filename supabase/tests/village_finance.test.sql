@@ -35,7 +35,7 @@ set local request.jwt.claim.sub='76000000-0000-4000-8000-000000000004';
 select is((select count(*)::bigint from public.village_finance_transactions),0::bigint,'citizens cannot read private finance transactions');
 
 set local request.jwt.claim.sub='76000000-0000-4000-8000-000000000003';
-select throws_ok($insert into public.village_finance_budgets(village_id,fiscal_year,code,name,category,budget_amount,created_by)
+select throws_ok($$insert into public.village_finance_budgets(village_id,fiscal_year,code,name,category,budget_amount,created_by)
 values('77000000-0000-4000-8000-000000000001',2026,'CROSS','Tidak boleh','expenditure',100,'76000000-0000-4000-8000-000000000003')$$,'42501',null,'another village cannot create a budget');
 
 set local request.jwt.claim.sub='76000000-0000-4000-8000-000000000002';
