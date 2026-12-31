@@ -58,11 +58,23 @@ export async function POST(request: Request) {
       address: input.address, requested_role: input.requestedRole,
     });
     if (registrationError) {
+      console.error("[village-registration] database insert failed", {
+        code: registrationError.code,
+        message: registrationError.message,
+        details: registrationError.details,
+        hint: registrationError.hint,
+      });
       if (registrationError.code === "23505") {
         await admin.auth.admin.deleteUser(userId);
-        return NextResponse.json({ error: "Kode desa tersebut sedang digunakan pada pengajuan lain." }, { status: 409 });
+        const duplicateMessage = /village_registration_pending_name_district_uidx/i.test(registrationError.message)
+          ? "Desa dengan nama dan kecamatan tersebut sudah memiliki pengajuan yang menunggu persetujuan."
+          : "Kode desa tersebut sedang digunakan pada pengajuan lain.";
+        return NextResponse.json({ error: duplicateMessage }, { status: 409 });
       }
-      throw registrationError;
+      if (registrationError.code === "42P01") {
+        throw new Error("Tabel pendaftaran desa belum tersedia. Terapkan migration Supabase terlebih dahulu.");
+      }
+      throw new Error(`Database registration insert failed (${registrationError.code ?? "unknown"}): ${registrationError.message}`);
     }
 
     stage = "sign_in";
@@ -80,6 +92,7 @@ export async function POST(request: Request) {
     console.error("[village-registration] failed", {
       stage,
       errorName: error instanceof Error ? error.name : "UnknownError",
+      errorMessage: error instanceof Error ? error.message : String(error),
     });
     if (userId) {
       try { await admin.auth.admin.deleteUser(userId); }
