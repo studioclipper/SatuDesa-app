@@ -62,7 +62,7 @@ grant select, insert on public.village_finance_transactions to authenticated;
 grant update (status,decision_note,approved_by,approved_at,updated_at) on public.village_finance_transactions to authenticated;
 
 create or replace function public.guard_village_finance_transaction_decision()
-returns trigger language plpgsql security definer set search_path = '' as $
+returns trigger language plpgsql security definer set search_path = '' as $finance$
 begin
   if new.village_id is distinct from old.village_id
     or new.budget_id is distinct from old.budget_id
@@ -95,7 +95,7 @@ begin
   end if;
   return new;
 end;
-$;
+$finance$;
 revoke all on function public.guard_village_finance_transaction_decision() from public,anon,authenticated;
 create trigger village_finance_transactions_guard_update before update on public.village_finance_transactions
 for each row execute function public.guard_village_finance_transaction_decision();
