@@ -109,3 +109,19 @@ for each row execute function public.write_village_audit_log();
 drop trigger if exists news_comments_audit_log on public.news_comments;
 create trigger news_comments_audit_log after insert or update or delete on public.news_comments
 for each row execute function public.write_village_audit_log();
+
+-- Public article covers are readable by everyone, but only platform admins can upload or replace them.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('news-media', 'news-media', true, 5242880, array['image/jpeg','image/png','image/webp','image/avif'])
+on conflict (id) do update set public = excluded.public, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
+
+drop policy if exists news_media_admin_insert on storage.objects;
+create policy news_media_admin_insert on storage.objects for insert to authenticated
+with check (bucket_id = 'news-media' and (select app_private.is_platform_admin()));
+drop policy if exists news_media_admin_update on storage.objects;
+create policy news_media_admin_update on storage.objects for update to authenticated
+using (bucket_id = 'news-media' and (select app_private.is_platform_admin()))
+with check (bucket_id = 'news-media' and (select app_private.is_platform_admin()));
+drop policy if exists news_media_admin_delete on storage.objects;
+create policy news_media_admin_delete on storage.objects for delete to authenticated
+using (bucket_id = 'news-media' and (select app_private.is_platform_admin()));
