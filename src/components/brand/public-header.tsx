@@ -6,9 +6,9 @@ import { Menu, X, ArrowUpRight } from "lucide-react";
 import { SatuDesaLogo } from "@/components/brand/satudesa-logo";
 
 const items = [
-  { label: "Solusi", href: "#solusi", detail: "Tentang platform SatuDesa" },
-  { label: "Modul", href: "#modul", detail: "Fitur dan layanan desa" },
-  { label: "Keamanan", href: "#keamanan", detail: "Privasi dan hak akses" },
+  { label: "Tentang", href: "#keunggulan", detail: "Mengenal SatuDesa" },
+  { label: "Layanan", href: "#layanan", detail: "Fitur dan layanan desa" },
+  { label: "Informasi", href: "#informasi", detail: "Panduan dan wawasan desa" },
 ];
 
 export function PublicHeader() {
