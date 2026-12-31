@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, Building2, CheckCircle2, ClipboardCheck, UserRound } from "lucide-react";
 import { SatuDesaLogo } from "@/components/brand/satudesa-logo";
@@ -20,6 +20,21 @@ export default function RegisterVillagePage() {
   const [role, setRole] = useState<"village_head" | "village_admin">("village_head");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [identity, setIdentity] = useState<{ fullName: string; email: string; phone: string; nikMasked: string } | null>(null);
+  const [identityLoading, setIdentityLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/v1/public/village-registrations", { method: "GET", cache: "no-store" })
+      .then(async (response) => {
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error ?? "Data akun tidak dapat dimuat.");
+        if (active) setIdentity(result.identity);
+      })
+      .catch((error) => { if (active) setMessage(error instanceof Error ? error.message : "Silakan login kembali."); })
+      .finally(() => { if (active) setIdentityLoading(false); });
+    return () => { active = false; };
+  }, []);
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -63,10 +78,10 @@ export default function RegisterVillagePage() {
           <div className="mb-6"><p className="text-[10px] font-bold uppercase tracking-[.18em] text-blue-700">Formulir pengajuan</p><h2 className="mt-2 text-2xl font-bold tracking-tight">Informasi desa dan akun</h2><p className="mt-2 text-xs leading-5 text-slate-500">Role akan diberikan setelah pengajuan disetujui Superadmin.</p></div>
           <form onSubmit={submit} className="space-y-5">
             <section><h3 className="mb-3 flex items-center gap-2 text-xs font-bold text-slate-800"><Building2 size={15} /> Data desa</h3><div className="grid gap-3 sm:grid-cols-2">{fields.map(field=><label key={field.name} className="grid gap-1.5 text-[11px] font-semibold text-slate-600">{field.label}<Input name={field.name} required minLength={2} maxLength={field.name==="villageCode"?30:160} pattern={field.name==="villageCode"?"[A-Za-z0-9-]+":undefined} placeholder={field.placeholder} className="h-11 rounded-xl" /></label>)}</div><label className="mt-3 grid gap-1.5 text-[11px] font-semibold text-slate-600">Alamat kantor desa<textarea name="address" required minLength={5} maxLength={500} placeholder="Alamat lengkap kantor desa" className="min-h-20 rounded-xl border border-input bg-background px-3 py-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring" /></label></section>
-            <section className="border-t border-slate-100 pt-5"><h3 className="mb-3 flex items-center gap-2 text-xs font-bold text-slate-800"><UserRound size={15} /> Identitas pendaftar</h3><div className="grid gap-3 sm:grid-cols-2"><label className="grid gap-1.5 text-[11px] font-semibold text-slate-600">Nama lengkap<Input name="applicantName" required minLength={2} maxLength={120} autoComplete="name" placeholder="Nama sesuai identitas" className="h-11 rounded-xl" /></label><label className="grid gap-1.5 text-[11px] font-semibold text-slate-600">Email aktif<Input name="email" type="email" required maxLength={254} autoComplete="email" placeholder="nama@email.com" className="h-11 rounded-xl" /></label><label className="grid gap-1.5 text-[11px] font-semibold text-slate-600">Nomor WhatsApp<Input name="phone" type="tel" required minLength={8} maxLength={20} autoComplete="tel" placeholder="08xxxxxxxxxx" className="h-11 rounded-xl" /></label></div></section>
+            <section className="border-t border-slate-100 pt-5"><h3 className="mb-3 flex items-center gap-2 text-xs font-bold text-slate-800"><UserRound size={15} /> Identitas pendaftar</h3><p className="mb-3 text-[11px] leading-5 text-slate-500">Identitas diambil otomatis dari akun yang sedang login dan tidak dapat diubah dari formulir ini.</p>{identityLoading ? <div className="grid gap-3 sm:grid-cols-2"><div className="h-11 animate-pulse rounded-xl bg-slate-100"/><div className="h-11 animate-pulse rounded-xl bg-slate-100"/><div className="h-11 animate-pulse rounded-xl bg-slate-100"/></div> : identity ? <div className="grid gap-3 sm:grid-cols-2"><label className="grid gap-1.5 text-[11px] font-semibold text-slate-600">NIK akun<Input value={identity.nikMasked} readOnly className="h-11 rounded-xl bg-slate-50 text-slate-600" /></label><label className="grid gap-1.5 text-[11px] font-semibold text-slate-600">Nama lengkap<Input value={identity.fullName} readOnly className="h-11 rounded-xl bg-slate-50 text-slate-600" /></label><label className="grid gap-1.5 text-[11px] font-semibold text-slate-600">Email akun<Input value={identity.email} readOnly className="h-11 rounded-xl bg-slate-50 text-slate-600" /></label><label className="grid gap-1.5 text-[11px] font-semibold text-slate-600">Nomor WhatsApp<Input value={identity.phone} readOnly className="h-11 rounded-xl bg-slate-50 text-slate-600" /></label></div> : <p role="alert" className="rounded-xl bg-amber-50 p-3 text-xs text-amber-800">Data akun tidak tersedia. Silakan login kembali atau lengkapi profil akun Anda.</p>}</section>
             <section className="border-t border-slate-100 pt-5"><h3 className="mb-3 flex items-center gap-2 text-xs font-bold text-slate-800"><ClipboardCheck size={15} /> Role yang diajukan</h3><div className="grid gap-3 sm:grid-cols-2">{([{value:"village_head",title:"Kepala Desa",detail:"Akses kepemimpinan dan persetujuan layanan."},{value:"village_admin",title:"Admin Pemerintah Desa",detail:"Akses pengelolaan administrasi dan operasional."}] as const).map(option=><button key={option.value} type="button" onClick={()=>setRole(option.value)} aria-pressed={role===option.value} className={`rounded-xl border p-4 text-left transition active:scale-[.99] ${role===option.value?"border-blue-600 bg-blue-50 ring-2 ring-blue-100":"border-slate-200 hover:border-blue-200"}`}><span className="flex items-center justify-between text-xs font-bold">{option.title}{role===option.value&&<CheckCircle2 size={16} className="text-blue-700" />}</span><span className="mt-2 block text-[10px] leading-5 text-slate-500">{option.detail}</span></button>)}</div></section>
             {message&&<p role="alert" className="rounded-xl bg-rose-50 p-3 text-xs text-rose-700">{message}</p>}
-            <Button type="submit" disabled={busy} className="h-12 w-full rounded-xl bg-blue-700 text-white hover:bg-blue-800">{busy?"Mengirim pengajuan...":"Kirim pendaftaran desa"} <ArrowRight size={16} /></Button>
+            <Button type="submit" disabled={busy || identityLoading || !identity} className="h-12 w-full rounded-xl bg-blue-700 text-white hover:bg-blue-800">{busy?"Mengirim pengajuan...":"Kirim pendaftaran desa"} <ArrowRight size={16} /></Button>
             <p className="text-center text-[10px] leading-5 text-slate-400">Dengan mengirim formulir, Anda menyatakan data yang diberikan benar. Pengajuan harus diverifikasi sebelum akses desa diaktifkan.</p>
           </form>
           <p className="mt-5 text-center text-xs text-slate-500">Sudah memiliki akun? <Link href="/login" className="font-bold text-blue-700">Masuk</Link></p>
