@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { ArrowLeft, ArrowRight, Building2, CheckCircle2, ClipboardCheck, Mail, MapPin, Phone, UserRound } from "lucide-react";
+import { ArrowLeft, ArrowRight, Building2, CheckCircle2, ClipboardCheck, UserRound } from "lucide-react";
 import { SatuDesaLogo } from "@/components/brand/satudesa-logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,7 +20,6 @@ export default function RegisterVillagePage() {
   const [role, setRole] = useState<"village_head" | "village_admin">("village_head");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
-  const [success, setSuccess] = useState(false);
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -36,7 +35,6 @@ export default function RegisterVillagePage() {
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error ?? "Pendaftaran desa gagal.");
-      setSuccess(true);
       window.location.assign(result.next ?? "/pending-access");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Terjadi kesalahan. Silakan coba kembali.");
