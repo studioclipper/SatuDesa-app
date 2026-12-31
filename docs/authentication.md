@@ -16,6 +16,10 @@ For the current development flow, registration does not send an email or SMS OTP
 
 The API uses generic credential errors to avoid confirming whether a NIK exists. Supabase Auth rate limits OTP requests and verification attempts; configure additional edge rate limiting before large public launches.
 
+## Email delivery with Resend
+
+Configure Resend as Supabase Auth custom SMTP using the steps in [docs/resend-setup.md](./resend-setup.md). This keeps OTP generation and verification inside Supabase Auth while Resend delivers transactional email. The existing login OTP endpoint already uses Supabase's email OTP flow. Registration email confirmation remains deferred until a dedicated signup OTP flow is implemented.
+
 ## Supabase Auth email templates
 
 In Supabase Dashboard → Authentication → Email Templates, configure the **Magic Link** template to show the one-time code using `{{ .Token }}` rather than relying only on `{{ .ConfirmationURL }}`. The login UI expects a six-digit email OTP and verifies it with `verifyOtp({ type: "email" })`.
