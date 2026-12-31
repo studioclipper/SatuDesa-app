@@ -52,14 +52,53 @@ create policy finance_transactions_create on public.village_finance_transactions
 with check (
   created_by = (select auth.uid())
   and (app_private.is_platform_admin() or app_private.has_role(village_id,array['village_admin','village_secretary','operator']))
-  and (budget_id is null or exists(select 1 from public.village_finance_budgets b where b.id=budget_id and b.village_id=village_id))
+  and (budget_id is null or exists(select 1 from public.village_finance_budgets b where b.id = village_finance_transactions.budget_id and b.village_id = village_finance_transactions.village_id))
 );
 create policy finance_transactions_decide on public.village_finance_transactions for update to authenticated
 using (app_private.is_platform_admin() or app_private.has_role(village_id,array['village_admin','village_head']))
 with check (app_private.is_platform_admin() or app_private.has_role(village_id,array['village_admin','village_head']));
 grant select, insert, update, delete on public.village_finance_budgets to authenticated;
-grant select, insert, update on public.village_finance_transactions to authenticated;
+grant select, insert on public.village_finance_transactions to authenticated;
 grant update (status,decision_note,approved_by,approved_at,updated_at) on public.village_finance_transactions to authenticated;
+
+create or replace function public.guard_village_finance_transaction_decision()
+returns trigger language plpgsql security definer set search_path = '' as $
+begin
+  if new.village_id is distinct from old.village_id
+    or new.budget_id is distinct from old.budget_id
+    or new.transaction_number is distinct from old.transaction_number
+    or new.transaction_type is distinct from old.transaction_type
+    or new.category is distinct from old.category
+    or new.description is distinct from old.description
+    or new.amount is distinct from old.amount
+    or new.occurred_on is distinct from old.occurred_on
+    or new.receipt_reference is distinct from old.receipt_reference
+    or new.created_by is distinct from old.created_by
+    or new.created_at is distinct from old.created_at then
+    raise exception 'Transaction details are immutable after submission';
+  end if;
+  if new.status is distinct from old.status then
+    if old.status <> 'submitted' or new.status not in ('approved','rejected') then
+      raise exception 'Unsupported finance transaction status transition';
+    end if;
+    if not app_private.is_platform_admin()
+      and not app_private.has_role(new.village_id,array['village_admin','village_head']) then
+      raise exception 'Role cannot decide this finance transaction';
+    end if;
+    if new.approved_by is distinct from (select auth.uid()) or new.approved_at is null then
+      raise exception 'Finance decision must record the current actor and timestamp';
+    end if;
+  elsif new.decision_note is distinct from old.decision_note
+    or new.approved_by is distinct from old.approved_by
+    or new.approved_at is distinct from old.approved_at then
+    raise exception 'Decision metadata can only change with a decision';
+  end if;
+  return new;
+end;
+$;
+revoke all on function public.guard_village_finance_transaction_decision() from public,anon,authenticated;
+create trigger village_finance_transactions_guard_update before update on public.village_finance_transactions
+for each row execute function public.guard_village_finance_transaction_decision();
 create trigger village_finance_budgets_set_updated_at before update on public.village_finance_budgets
 for each row execute function public.set_updated_at();
 create trigger village_finance_transactions_set_updated_at before update on public.village_finance_transactions
