@@ -16,7 +16,7 @@ const transactionSchema = z.object({
   category: z.string().trim().min(2).max(100),
   description: z.string().trim().min(3).max(500),
   amount: z.coerce.number().finite().positive().max(9999999999999999),
-  occurredOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  occurredOn: z.string().regex(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/),
   budgetId: z.string().uuid().nullable().optional(),
   receiptReference: z.string().trim().max(240).optional().default(""),
 });
