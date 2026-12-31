@@ -11,6 +11,7 @@ create table public.village_finance_budgets (
   created_by uuid not null references auth.users(id),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
+  unique (id, village_id),
   unique (village_id, fiscal_year, code)
 );
 create table public.village_finance_transactions (
@@ -35,7 +36,6 @@ create table public.village_finance_transactions (
   constraint finance_transaction_budget_same_village foreign key (budget_id, village_id)
     references public.village_finance_budgets(id, village_id) deferrable initially immediate
 );
-create unique index village_finance_budgets_id_village_uidx on public.village_finance_budgets(id,village_id);
 create index village_finance_budgets_village_year_idx on public.village_finance_budgets(village_id,fiscal_year,category);
 create index village_finance_transactions_village_date_idx on public.village_finance_transactions(village_id,occurred_on desc);
 create index village_finance_transactions_village_status_idx on public.village_finance_transactions(village_id,status,created_at desc);
