@@ -1,5 +1,5 @@
 begin;
-select plan(8);
+select plan(9);
 select has_table('public','village_finance_budgets','village finance budgets table exists');
 select has_table('public','village_finance_transactions','village finance transactions table exists');
 select ok((select relrowsecurity from pg_class where oid='public.village_finance_budgets'::regclass),'budget table enforces RLS');
