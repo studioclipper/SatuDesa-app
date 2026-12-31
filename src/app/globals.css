@@ -112,3 +112,11 @@ html[data-theme=dark] .dashboard-shell .border-slate-200 { border-color:#26354a 
     animation-range: entry 0% entry 32%;
   }
 }
+
+
+/* SatuDesa dialog motion: short, calm and reduced-motion friendly. */
+.sd-dialog-overlay{animation:sd-overlay-in .18s ease-out both}
+.sd-dialog-content{animation:sd-dialog-in .22s cubic-bezier(.2,.75,.25,1) both}
+@keyframes sd-overlay-in{from{opacity:0}to{opacity:1}}
+@keyframes sd-dialog-in{from{opacity:0;transform:translate(-50%,-47%) scale(.985)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@media(prefers-reduced-motion:reduce){.sd-dialog-overlay,.sd-dialog-content{animation:none!important}}
