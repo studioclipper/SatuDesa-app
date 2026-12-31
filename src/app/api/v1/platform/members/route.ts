@@ -66,7 +66,7 @@ export async function POST(request: Request) {
   return NextResponse.json({ data }, { status: 201 });
 }
 
-const updateSchema = z.object({ isActive: z.boolean() });
+const updateSchema = z.object({ isActive: z.boolean().optional(), role: z.enum(["village_admin", "village_head", "village_secretary", "operator", "hamlet_head", "rt_rw", "citizen"]).optional() }).refine((value) => value.isActive !== undefined || value.role !== undefined);
 
 export async function PATCH(request: Request) {
   const context = await getSessionContext();
@@ -78,7 +78,7 @@ export async function PATCH(request: Request) {
   if (!id || !parsed.success) return NextResponse.json({ error: "ID akses atau status tidak valid." }, { status: 400 });
   const db = await createSupabaseServerClient();
   const { data, error } = await db.from("village_memberships")
-    .update({ is_active: parsed.data.isActive }).eq("id", id)
+    .update({ ...(parsed.data.isActive !== undefined ? { is_active: parsed.data.isActive } : {}), ...(parsed.data.role !== undefined ? { role: parsed.data.role } : {}) }).eq("id", id)
     .select("id,is_active").maybeSingle();
   if (error || !data) return NextResponse.json({ error: "Status akses gagal diperbarui." }, { status: 400 });
   return NextResponse.json({ data });
