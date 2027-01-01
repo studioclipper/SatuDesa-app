@@ -15,18 +15,8 @@ export async function POST(req: Request) {
 
   try {
     const supabase = await createSupabaseServerClient();
-    const configuredBaseUrl = process.env.NEXT_PUBLIC_APP_URL;
-    const baseUrl = configuredBaseUrl
-      ? new URL(configuredBaseUrl)
-      : new URL(req.url);
-    const redirectTo = new URL(
-      "/auth/callback?next=%2Freset-password",
-      baseUrl,
-    ).toString();
-
     const { error } = await supabase.auth.resetPasswordForEmail(
       parsed.data.email,
-      { redirectTo },
     );
 
     if (error) {
@@ -40,7 +30,7 @@ export async function POST(req: Request) {
       return NextResponse.json(
         {
           error:
-            "Tautan pemulihan belum dapat dikirim. Periksa konfigurasi email atau coba kembali beberapa saat lagi.",
+            "Kode OTP belum dapat dikirim. Periksa konfigurasi email atau coba kembali beberapa saat lagi.",
         },
         { status: 502 },
       );
