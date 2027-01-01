@@ -135,3 +135,86 @@ dialog[open]{animation:sd-dialog-in .22s var(--sd-motion-ease) both}
 button[aria-busy=true]{cursor:progress}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
+
+
+/* Premium motion and visual accents for password recovery and account setup. */
+.satudesa-auth-page {
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 8% 14%, rgba(180, 220, 194, .52), transparent 32%),
+    radial-gradient(ellipse at 92% 86%, rgba(194, 224, 208, .48), transparent 30%),
+    #f1f6f3 !important;
+}
+.satudesa-auth-page::after {
+  position: absolute;
+  z-index: -1;
+  top: 9%;
+  right: max(-5rem, calc((100vw - 1200px) / 2));
+  width: clamp(10rem, 24vw, 19rem);
+  aspect-ratio: 1;
+  border: 1px solid rgba(23, 107, 85, .12);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.8rem rgba(23,107,85,.025), 0 0 0 3.6rem rgba(23,107,85,.018);
+  content: "";
+  pointer-events: none;
+  animation: sd-auth-orbit 18s ease-in-out infinite alternate;
+}
+.satudesa-auth-page > section {
+  animation: sd-auth-card-in .65s cubic-bezier(.2,.75,.25,1) both;
+  backdrop-filter: blur(14px);
+}
+.satudesa-auth-page section > a:first-child {
+  transition: transform .2s ease;
+}
+.satudesa-auth-page section > a:first-child:hover { transform: translateY(-2px); }
+.satudesa-auth-page section > p:first-of-type {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  border: 1px solid #d8e9de;
+  border-radius: 999px;
+  background: #eff7f1;
+  padding: .42rem .7rem;
+  letter-spacing: .12em;
+}
+.satudesa-auth-page section > p:first-of-type::before {
+  width: .42rem;
+  height: .42rem;
+  border-radius: 50%;
+  background: #26966c;
+  box-shadow: 0 0 0 4px rgba(38,150,108,.12);
+  content: "";
+}
+.satudesa-auth-page h1 { letter-spacing: -.045em; }
+.satudesa-auth-page form > div { animation: sd-auth-field-in .45s ease both; }
+.satudesa-auth-page form > div:nth-child(2) { animation-delay: 70ms; }
+.satudesa-auth-page form > div:nth-child(3) { animation-delay: 130ms; }
+.satudesa-auth-page form button[type="submit"] {
+  box-shadow: 0 9px 20px rgba(11,77,59,.16);
+  transition: transform .2s ease, box-shadow .2s ease, background-color .2s ease;
+}
+.satudesa-auth-page form button[type="submit"]:not(:disabled):hover {
+  transform: translateY(-2px);
+  box-shadow: 0 13px 25px rgba(11,77,59,.22);
+}
+.satudesa-auth-page form button[type="submit"]:disabled { opacity: .68; }
+.satudesa-auth-page [role="alert"] {
+  border: 1px solid #fecaca;
+  animation: sd-auth-field-in .2s ease both;
+}
+@keyframes sd-auth-card-in {
+  from { opacity: 0; transform: translateY(18px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes sd-auth-field-in {
+  from { opacity: 0; transform: translateY(7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes sd-auth-orbit {
+  from { transform: translate3d(0,-8px,0) rotate(-8deg); }
+  to { transform: translate3d(-12px,18px,0) rotate(8deg); }
+}
+@media(prefers-reduced-motion:reduce) {
+  .satudesa-auth-page::after,.satudesa-auth-page>section,.satudesa-auth-page form>div { animation:none!important; }
+  .satudesa-auth-page section>a:first-child,.satudesa-auth-page form button[type="submit"] { transition:none!important; }
+}
