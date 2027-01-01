@@ -170,7 +170,7 @@ export function CitizenPortal({ context }: { context: SessionContext }) {
               <p>Ajukan kebutuhan administrasi dan cek perkembangannya.</p>
             </>}
           </div>
-          <div className="cp-village-art" aria-hidden="true"><div className="cp-sun"/><div className="cp-house"><span/></div><div className="cp-tree cp-tree-one"/><div className="cp-tree cp-tree-two"/></div>
+          <div className="cp-village-art"><img src="/images/citizen-village-building.svg" alt="Gedung balai desa" style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "center 52%" }}/></div>
           <div className="cp-hero-controls">
             <button type="button" aria-label="Slide sebelumnya" onClick={() => setHeroSlide(value => (value + 2) % 3)}><ChevronLeft size={15}/></button>
             <div className="cp-hero-dots" aria-label={`Slide ${heroSlide + 1} dari 3`}>
