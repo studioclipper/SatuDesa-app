@@ -27,6 +27,6 @@ additional_redirect_urls = [
   "https://www.sedesa.web.id/**",
 ]
 
-# Use six numeric digits for email OTPs (signup, email verification, and recovery).
+# Use eight numeric digits for email OTPs (signup, email verification, and recovery).
 [auth.email]
-otp_length = 6
+otp_length = 8
