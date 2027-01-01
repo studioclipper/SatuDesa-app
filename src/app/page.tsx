@@ -2,6 +2,8 @@ import Link from "next/link";
 import { SatuDesaLogo } from "@/components/brand/satudesa-logo";
 import { PublicHeader } from "@/components/brand/public-header";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getSessionContext } from "@/lib/auth/server";
+import { redirect } from "next/navigation";
 import { ArrowRight,ArrowUpRight,Newspaper,Landmark,FileText,Users,Sprout,ShieldCheck,MapPinned,ChartNoAxesCombined,WalletCards,Building2,BookOpen,Megaphone,Search,ChevronRight,HeartHandshake,TreePine,ClipboardList,Globe2,Handshake } from "lucide-react";
 
 const services=[
@@ -17,6 +19,8 @@ const stories=[
 ];
 
 export default async function HomePage(){
+ const session = await getSessionContext();
+ if (session?.role === "citizen") redirect("/citizen");
  const db = await createSupabaseServerClient();
   await db.rpc("publish_scheduled_news");
  const { data: latestNews } = await db.from("news_articles").select("id,title,slug,excerpt,cover_image_url,category,published_at").eq("status","published").lte("published_at",new Date().toISOString()).order("is_featured",{ascending:false}).order("published_at",{ascending:false}).limit(3);
