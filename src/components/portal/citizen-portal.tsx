@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import {
   ArrowRight, Bell, CalendarDays, CheckCircle2, ChevronRight, CircleHelp,
   ClipboardList, FileText, Grid2X2, HandHeart, Home, MapPin, MessageCircle,
-  Newspaper, Search, Send, ShieldCheck, Sparkles, UserRound, Wallet, X,
+  Newspaper, Search, Send, ShieldCheck, Sparkles, UserRound, Wallet, X, Megaphone, BellRing, Inbox,
 } from "lucide-react";
 import type { SessionContext } from "@/lib/auth/server";
 import { SatuDesaLogo } from "@/components/brand/satudesa-logo";
@@ -18,7 +18,7 @@ type Service = { id: string; code: string; name: string; description: string; re
 type News = { id: string; title: string; slug: string; excerpt: string | null; cover_image_url: string | null; category: string; published_at: string; views_count: number; is_featured: boolean };
 type RequestRow = { id: string; service_type: string; subject: string; status: string; created_at: string };
 type Announcement = { id: string; title: string; summary: string | null; body: string; published_at: string | null; status: string };
-type Tab = "home" | "services" | "activity" | "news" | "profile";
+type NotificationRow = { id: string; title: string; message: string; resource_type: string | null; resource_id: string | null; is_read: boolean; created_at: string };\ntype Tab = "home" | "services" | "activity" | "news" | "profile" | "notifications" | "announcements";
 type Modal = "request" | "complaint" | null;
 
 const serviceIcons = [FileText, ClipboardList, Wallet, ShieldCheck, HandHeart, CircleHelp];
@@ -31,7 +31,7 @@ export function CitizenPortal({ context }: { context: SessionContext }) {
   const [services, setServices] = useState<Service[]>([]);
   const [news, setNews] = useState<News[]>([]);
   const [requests, setRequests] = useState<RequestRow[]>([]);
-  const [announcements, setAnnouncements] = useState<Announcement[]>([]);
+  const [announcements, setAnnouncements] = useState<Announcement[]>([]);\n  const [notifications, setNotifications] = useState<NotificationRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
   const [notice, setNotice] = useState("");
@@ -51,7 +51,7 @@ export function CitizenPortal({ context }: { context: SessionContext }) {
       setServices(serviceData.data ?? []);
       setNews(newsData.data ?? []);
       setRequests(requestData.data ?? []);
-      setAnnouncements(announcementData.data ?? []);
+      setAnnouncements(announcementData.data ?? []);\n      setNotifications(notificationData.data ?? []);
     }).catch(() => {
       if (active) setNotice("Sebagian informasi belum dapat dimuat. Silakan muat ulang halaman.");
     }).finally(() => { if (active) setLoading(false); });
@@ -91,7 +91,7 @@ export function CitizenPortal({ context }: { context: SessionContext }) {
     setModal(null); setNotice("Pengaduan berhasil dikirim ke pemerintah desa.");
   }
 
-  async function logout() {
+  async function markNotificationRead(id?: string) {\n    const response = await fetch("/api/v1/notifications", { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify(id ? { id } : { markAllRead: true }) });\n    if (!response.ok) { setNotice("Notifikasi belum berhasil diperbarui."); return; }\n    setNotifications(current => current.map(item => !id || item.id === id ? { ...item, is_read: true } : item));\n  }\n\n  async function logout() {
     await fetch("/api/auth/logout", { method: "POST" });
     router.replace("/login");
     router.refresh();
@@ -111,7 +111,7 @@ export function CitizenPortal({ context }: { context: SessionContext }) {
     <header className="cp-header">
       <Link href="/" aria-label="SatuDesa"><SatuDesaLogo markClassName="h-9 w-9" /></Link>
       <div className="cp-village"><MapPin size={14}/><span>{context.villageName ?? "Desa Anda"}</span></div>
-      <button className="cp-icon-button" aria-label="Notifikasi" onClick={() => setNotice("Anda sudah melihat informasi terbaru.")}><Bell size={19}/></button>
+      <button className="cp-icon-button cp-header-notification" aria-label="Buka notifikasi" onClick={() => setTab("notifications")}><Bell size={19}/>{notifications.some(item => !item.is_read) && <i/>}</button>
     </header>
 
     <main className="cp-main">
@@ -145,7 +145,7 @@ export function CitizenPortal({ context }: { context: SessionContext }) {
           {!loading && services.length === 0 && <p className="cp-empty-inline">Katalog layanan desa belum tersedia.</p>}
         </section>
 
-        <section className="cp-section cp-activity-preview">
+        <section className="cp-section cp-more-menu">\n          <div className="cp-section-heading"><div><span className="cp-kicker">Jelajahi portal</span><h2>Menu lainnya</h2></div></div>\n          <div className="cp-service-grid cp-extra-grid">\n            <button className="cp-service-tile cp-tone-5" onClick={() => setModal("complaint")}><span><MessageCircle size={22}/></span><b>Pengaduan</b></button>\n            <button className="cp-service-tile cp-tone-0" onClick={() => setTab("notifications")}><span><BellRing size={22}/></span><b>Notifikasi{notifications.some(item => !item.is_read) ? " •" : ""}</b></button>\n            <button className="cp-service-tile cp-tone-1" onClick={() => setTab("announcements")}><span><Megaphone size={22}/></span><b>Pengumuman</b></button>\n            <button className="cp-service-tile cp-tone-3" onClick={() => setTab("news")}><span><Newspaper size={22}/></span><b>Berita terbaru</b></button>\n          </div>\n        </section>\n\n        <section className="cp-section cp-activity-preview">
           <div className="cp-section-heading"><div><span className="cp-kicker">Pantau pengajuan</span><h2>Status layanan</h2></div><button onClick={() => setTab("activity")}>Lihat semua <ChevronRight size={15}/></button></div>
           {requests.length ? requests.slice(0, 2).map(item => <div className="cp-request-row" key={item.id}><span className="cp-request-symbol"><FileText size={18}/></span><div><b>{item.subject}</b><small>{item.service_type}</small></div><span className={`cp-status cp-status-${item.status}`}>{statusLabel[item.status] ?? item.status}</span></div>) : <div className="cp-empty"><ClipboardList size={24}/><b>Belum ada permohonan</b><span>Pengajuan layanan Anda akan tampil di sini.</span></div>}
         </section>
@@ -178,7 +178,7 @@ export function CitizenPortal({ context }: { context: SessionContext }) {
         <Link href="/berita" className="cp-all-news-link">Buka pusat berita SatuDesa <ArrowRight size={16}/></Link>
       </section>}
 
-      {tab === "profile" && <section className="cp-page-section">
+      {tab === "announcements" && <section className="cp-page-section">\n        <span className="cp-kicker">Informasi resmi</span><h1>Pengumuman desa</h1><p className="cp-page-intro">Informasi dan pemberitahuan resmi yang diterbitkan pemerintah desa.</p>\n        {announcements.length ? <div className="cp-announcement-list">{announcements.map(item => <article className="cp-announcement-card" key={item.id}><span className="cp-announcement-icon"><Megaphone size={19}/></span><div><small>{item.published_at ? new Date(item.published_at).toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"}) : "Informasi desa"}</small><h3>{item.title}</h3><p>{item.summary ?? item.body}</p></div></article>)}</div> : <div className="cp-empty"><Megaphone size={25}/><b>Belum ada pengumuman</b><span>Pengumuman resmi desa akan tampil di sini.</span></div>}\n      </section>}\n\n      {tab === "notifications" && <section className="cp-page-section">\n        <div className="cp-notification-heading"><div><span className="cp-kicker">Pembaruan akun</span><h1>Notifikasi</h1></div><button onClick={() => markNotificationRead()}>Tandai semua dibaca</button></div>\n        <p className="cp-page-intro">Pemberitahuan status layanan dan aktivitas akun Anda.</p>\n        {notifications.length ? <div className="cp-notification-list">{notifications.map(item => <button key={item.id} className={`cp-notification-card ${item.is_read ? "is-read" : "is-unread"}`} onClick={() => markNotificationRead(item.id)}><span className="cp-notification-icon"><Bell size={18}/></span><span><b>{item.title}</b><small>{item.message}</small><em>{new Date(item.created_at).toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"})}</em></span>{!item.is_read && <i/>}</button>)}</div> : <div className="cp-empty"><Inbox size={25}/><b>Belum ada notifikasi</b><span>Pembaruan layanan Anda akan muncul di sini.</span></div>}\n      </section>}\n\n      {tab === "profile" && <section className="cp-page-section">
         <span className="cp-kicker">Akun warga</span><h1>Profil saya</h1><div className="cp-profile-card"><div className="cp-avatar">{context.fullName.slice(0,1).toUpperCase()}</div><div><b>{context.fullName}</b><span>{context.email}</span><small>{context.villageName ?? "Masyarakat"}</small></div></div>
         <div className="cp-profile-links"><div><ShieldCheck size={19}/><span>Keamanan akun</span><ChevronRight size={17}/></div><div><CircleHelp size={19}/><span>Bantuan layanan</span><ChevronRight size={17}/></div></div>
         <button className="cp-logout" onClick={logout}>Keluar dari akun</button>
