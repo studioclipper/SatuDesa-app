@@ -62,3 +62,83 @@
 .cp-hero-dots button[aria-current="true"]{width:19px;background:#2f66d0}
 @keyframes cp-hero-in{from{opacity:.45;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.cp-welcome-slider .cp-welcome-copy{animation:none}.cp-hero-dots button{transition:none}}
+
+/* Portal header actions */
+.cp-header-actions{display:flex;align-items:center;gap:8px}
+.cp-header-actions .cp-icon-button{flex:0 0 38px;transition:background .18s,border-color .18s,color .18s,transform .18s}
+.cp-header-actions .cp-icon-button:active{transform:scale(.94)}
+.cp-header-actions .cp-icon-button:focus-visible{outline:3px solid rgba(36,85,220,.35);outline-offset:2px}
+
+/* Functional citizen portal dark theme */
+.citizen-portal[data-theme="dark"]{
+  --cp-ink:#e8eefb;--cp-muted:#a3b1ca;--cp-line:#273650;
+  background:#0d1524;color:var(--cp-ink);color-scheme:dark;
+}
+.citizen-portal[data-theme="dark"] .cp-header{
+  background:rgba(16,27,45,.9);border-bottom-color:#263650;
+}
+.citizen-portal[data-theme="dark"] .cp-icon-button{
+  background:#1b2a43;border-color:#34445e;color:#dce7fb;
+}
+.citizen-portal[data-theme="dark"] .cp-main{color:var(--cp-ink)}
+.citizen-portal[data-theme="dark"] .cp-section,
+.citizen-portal[data-theme="dark"] .cp-all-menu,
+.citizen-portal[data-theme="dark"] .cp-profile-card,
+.citizen-portal[data-theme="dark"] .cp-activity-card,
+.citizen-portal[data-theme="dark"] .cp-news-list,
+.citizen-portal[data-theme="dark"] .cp-service-panel{
+  background:#142137;border-color:#2a3b57;color:#e8eefb;
+}
+.citizen-portal[data-theme="dark"] .cp-all-menu{background:linear-gradient(145deg,#142137,#172640)}
+.citizen-portal[data-theme="dark"] .cp-section h2,
+.citizen-portal[data-theme="dark"] .cp-section-heading h2,
+.citizen-portal[data-theme="dark"] .cp-service-tile b,
+.citizen-portal[data-theme="dark"] .cp-news-copy strong,
+.citizen-portal[data-theme="dark"] .cp-profile-card b{color:#e8eefb}
+.citizen-portal[data-theme="dark"] .cp-section p,
+.citizen-portal[data-theme="dark"] .cp-news-copy span,
+.citizen-portal[data-theme="dark"] .cp-profile-card span{color:#a9b8d0}
+.citizen-portal[data-theme="dark"] .cp-portal-menu-grid .cp-service-tile,
+.citizen-portal[data-theme="dark"] .cp-portal-menu-grid .cp-service-tile.cp-tone-0,
+.citizen-portal[data-theme="dark"] .cp-portal-menu-grid .cp-service-tile.cp-tone-1,
+.citizen-portal[data-theme="dark"] .cp-portal-menu-grid .cp-service-tile.cp-tone-2,
+.citizen-portal[data-theme="dark"] .cp-portal-menu-grid .cp-service-tile.cp-tone-3,
+.citizen-portal[data-theme="dark"] .cp-portal-menu-grid .cp-service-tile.cp-tone-4,
+.citizen-portal[data-theme="dark"] .cp-portal-menu-grid .cp-service-tile.cp-tone-5{
+  background:#1c2d49;border-color:#344966;color:#dce8ff;box-shadow:none;
+}
+.citizen-portal[data-theme="dark"] .cp-portal-menu-grid .cp-service-tile>span{
+  background:#263b5b;border-color:#3a5276;color:#9fc0ff;
+}
+.citizen-portal[data-theme="dark"] .cp-portal-menu-grid .cp-service-tile b{color:#e3ecff}
+.citizen-portal[data-theme="dark"] .cp-village-indicator{background:#173b36!important;color:#7ce0bd!important}
+.citizen-portal[data-theme="dark"] .cp-bottom-nav{
+  background:rgba(17,29,48,.94);border-color:#2a3b57;box-shadow:0 -8px 28px rgba(0,0,0,.22);
+}
+.citizen-portal[data-theme="dark"] .cp-bottom-nav button{color:#899bb8}
+.citizen-portal[data-theme="dark"] .cp-bottom-nav button.is-active{color:#8fb2ff}
+.citizen-portal[data-theme="dark"] .cp-toast{
+  background:#173b36;border-color:#286b5a;color:#a6f0d5;
+}
+.citizen-portal[data-theme="dark"] .cp-form label{color:#d7e2f5}
+.citizen-portal[data-theme="dark"] .cp-form input,
+.citizen-portal[data-theme="dark"] .cp-form select,
+.citizen-portal[data-theme="dark"] .cp-form textarea{
+  background:#101d31;border-color:#344966;color:#e8eefb;
+}
+.citizen-portal[data-theme="dark"] .cp-form input::placeholder,
+.citizen-portal[data-theme="dark"] .cp-form textarea::placeholder{color:#8294b1}
+.citizen-portal[data-theme="dark"] .cp-welcome{
+  background:linear-gradient(112deg,#1c3152 0%,#1b3549 55%,#173c37 100%);
+  box-shadow:0 8px 26px rgba(0,0,0,.18);
+}
+.citizen-portal[data-theme="dark"] .cp-welcome h1{color:#e8f0ff}
+.citizen-portal[data-theme="dark"] .cp-welcome p{color:#b7c8e1}
+.citizen-portal[data-theme="dark"] .cp-welcome .cp-eyebrow{color:#9fc0ff}
+.citizen-portal[data-theme="dark"] .cp-hero-controls>button{background:#203654;color:#cfe0ff;border-color:#405777}
+.citizen-portal[data-theme="dark"] .cp-hero-dots button{background:#617795}
+.citizen-portal[data-theme="dark"] .cp-hero-dots button[aria-current="true"]{background:#8fb2ff}
+.citizen-portal[data-theme="dark"] .cp-village{background:#1b2a43;color:#dce7fb}
+.citizen-portal[data-theme="dark"] .cp-form button{color:#fff}
+.citizen-portal[data-theme="dark"] .cp-dialog{background:#142137!important;border-color:#344966!important;color:#e8eefb!important}
+@media(prefers-reduced-motion:reduce){.cp-header-actions .cp-icon-button{transition:none}}
