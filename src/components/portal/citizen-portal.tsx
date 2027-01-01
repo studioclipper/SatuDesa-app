@@ -119,7 +119,7 @@ export function CitizenPortal({ context }: { context: SessionContext }) {
 
   return <div className="citizen-portal">
     <header className="cp-header">
-      <Link href="/" aria-label="SatuDesa"><SatuDesaLogo markClassName="h-9 w-9" /></Link>
+      <Link href="/citizen" aria-label="Beranda Portal Masyarakat"><SatuDesaLogo markClassName="h-9 w-9" /></Link>
       <button className="cp-icon-button cp-header-notification" aria-label="Buka notifikasi" onClick={() => setTab("notifications")}><Bell size={19}/>{notifications.some(item => !item.is_read) && <i/>}</button>
     </header>
 
