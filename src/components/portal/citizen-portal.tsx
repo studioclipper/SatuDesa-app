@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import {
   ArrowRight, Bell, CalendarDays, CheckCircle2, ChevronRight, CircleHelp,
   ClipboardList, FileText, Grid2X2, HandHeart, Home, MapPin, MessageCircle,
-  Newspaper, Search, Send, ShieldCheck, Sparkles, UserRound, Wallet, X, Megaphone, BellRing, Inbox,
+  Newspaper, Search, Send, ShieldCheck, Sparkles, UserRound, Wallet, X, Megaphone, BellRing, Inbox, CalendarRange, ChartNoAxesColumn, Info, Headphones, HeartHandshake, FilePlus2,
 } from "lucide-react";
 import type { SessionContext } from "@/lib/auth/server";
 import { SatuDesaLogo } from "@/components/brand/satudesa-logo";
@@ -155,12 +155,22 @@ export function CitizenPortal({ context }: { context: SessionContext }) {
         </section>
 
         <section className="cp-section cp-more-menu">
-          <div className="cp-section-heading"><div><span className="cp-kicker">Jelajahi portal</span><h2>Menu lainnya</h2></div></div>
+          <div className="cp-section-heading"><div><span className="cp-kicker">Semua kebutuhan dalam satu tempat</span><h2>Menu Portal Masyarakat</h2></div></div>
           <div className="cp-service-grid cp-extra-grid">
-            <button className="cp-service-tile cp-tone-5" onClick={() => setModal("complaint")}><span><MessageCircle size={22}/></span><b>Pengaduan</b></button>
-            <button className="cp-service-tile cp-tone-0" onClick={() => setTab("notifications")}><span><BellRing size={22}/></span><b>Notifikasi{notifications.some(item => !item.is_read) ? " •" : ""}</b></button>
-            <button className="cp-service-tile cp-tone-1" onClick={() => setTab("announcements")}><span><Megaphone size={22}/></span><b>Pengumuman</b></button>
-            <button className="cp-service-tile cp-tone-3" onClick={() => setTab("news")}><span><Newspaper size={22}/></span><b>Berita terbaru</b></button>
+            <button className="cp-service-tile cp-tone-0" onClick={() => setTab("home")}><span><Home size={22}/></span><b>Beranda</b></button>
+            <button className="cp-service-tile cp-tone-1" onClick={() => setTab("services")}><span><FileText size={22}/></span><b>Layanan Administrasi</b></button>
+            <button className="cp-service-tile cp-tone-2" onClick={() => { if (services[0]) { setSelectedService(services[0].id); setModal("request"); } else setTab("services"); }}><span><FilePlus2 size={22}/></span><b>Pengajuan Surat</b></button>
+            <button className="cp-service-tile cp-tone-3" onClick={() => setTab("activity")}><span><ClipboardList size={22}/></span><b>Riwayat Permohonan</b></button>
+            <button className="cp-service-tile cp-tone-4" onClick={() => setModal("complaint")}><span><MessageCircle size={22}/></span><b>Pengaduan Masyarakat</b></button>
+            <button className="cp-service-tile cp-tone-5" onClick={() => setModal("complaint")}><span><HeartHandshake size={22}/></span><b>Aspirasi Warga</b></button>
+            <button className="cp-service-tile cp-tone-0" onClick={() => setTab("news")}><span><Newspaper size={22}/></span><b>Berita Desa</b></button>
+            <button className="cp-service-tile cp-tone-1" onClick={() => setTab("announcements")}><span><Megaphone size={22}/></span><b>Pengumuman Desa</b></button>
+            <button className="cp-service-tile cp-tone-2" onClick={() => setNotice("Agenda kegiatan desa akan ditampilkan setelah data agenda desa tersedia.")}><span><CalendarRange size={22}/></span><b>Agenda Kegiatan</b></button>
+            <button className="cp-service-tile cp-tone-3" onClick={() => setNotice("Informasi transparansi APBDes akan ditampilkan setelah data anggaran publik tersedia.")}><span><ChartNoAxesColumn size={22}/></span><b>Transparansi APBDes</b></button>
+            <button className="cp-service-tile cp-tone-4" onClick={() => setNotice("Informasi profil desa akan segera tersedia.")}><span><Info size={22}/></span><b>Informasi Desa</b></button>
+            <button className="cp-service-tile cp-tone-5" onClick={() => setTab("notifications")}><span><BellRing size={22}/></span><b>Notifikasi{notifications.some(item => !item.is_read) ? " •" : ""}</b></button>
+            <button className="cp-service-tile cp-tone-0" onClick={() => setTab("profile")}><span><UserRound size={22}/></span><b>Profil Saya</b></button>
+            <button className="cp-service-tile cp-tone-1" onClick={() => setNotice("Hubungi petugas desa melalui menu Pengaduan Masyarakat untuk mendapatkan bantuan.")}><span><Headphones size={22}/></span><b>Bantuan</b></button>
           </div>
         </section>
 
