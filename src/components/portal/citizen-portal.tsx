@@ -120,7 +120,6 @@ export function CitizenPortal({ context }: { context: SessionContext }) {
   return <div className="citizen-portal">
     <header className="cp-header">
       <Link href="/" aria-label="SatuDesa"><SatuDesaLogo markClassName="h-9 w-9" /></Link>
-      <div className="cp-village"><MapPin size={14}/><span>{context.villageName ?? "Desa Anda"}</span></div>
       <button className="cp-icon-button cp-header-notification" aria-label="Buka notifikasi" onClick={() => setTab("notifications")}><Bell size={19}/>{notifications.some(item => !item.is_read) && <i/>}</button>
     </header>
 
@@ -210,7 +209,7 @@ export function CitizenPortal({ context }: { context: SessionContext }) {
       </section>}
 
       {tab === "profile" && <section className="cp-page-section">
-        <span className="cp-kicker">Akun warga</span><h1>Profil saya</h1><div className="cp-profile-card"><div className="cp-avatar">{context.fullName.slice(0,1).toUpperCase()}</div><div><b>{context.fullName}</b><span>{context.email}</span><small>{context.villageName ?? "Masyarakat"}</small></div></div>
+        <span className="cp-kicker">Akun warga</span><h1>Profil saya</h1><div className="cp-profile-card"><div className="cp-avatar">{context.fullName.slice(0,1).toUpperCase()}</div><div className="cp-profile-identity"><b>{context.fullName}</b><span>{context.email}</span><small className="cp-village-indicator"><MapPin size={13}/><span>Terdaftar di {context.villageName ?? "Desa belum dipilih"}</span></small></div></div>
         <div className="cp-profile-links"><div><ShieldCheck size={19}/><span>Keamanan akun</span><ChevronRight size={17}/></div><div><CircleHelp size={19}/><span>Bantuan layanan</span><ChevronRight size={17}/></div></div>
         <button className="cp-logout" onClick={logout}>Keluar dari akun</button>
       </section>}
