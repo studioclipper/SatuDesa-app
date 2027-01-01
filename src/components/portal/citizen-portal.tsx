@@ -131,20 +131,6 @@ export function CitizenPortal({ context }: { context: SessionContext }) {
           <span className="cp-banner-arrow"><ArrowRight size={19}/></span>
         </button>
 
-        <section className="cp-section">
-          <div className="cp-section-heading"><div><span className="cp-kicker">Akses cepat</span><h2>Layanan masyarakat</h2></div><button onClick={() => setTab("services")}>Lihat semua <ChevronRight size={15}/></button></div>
-          <div className="cp-service-grid">
-            {services.slice(0, 7).map((service, index) => {
-              const Icon = serviceIcons[index % serviceIcons.length];
-              return <button className={`cp-service-tile cp-tone-${index % 6}`} key={service.id} onClick={() => { setSelectedService(service.id); setModal("request"); }}>
-                <span><Icon size={22}/></span><b>{service.name}</b>
-              </button>;
-            })}
-            <button className="cp-service-tile cp-tone-more" onClick={() => setTab("services")}><span><Grid2X2 size={22}/></span><b>Semua layanan</b></button>
-          </div>
-          {!loading && services.length === 0 && <p className="cp-empty-inline">Katalog layanan desa belum tersedia.</p>}
-        </section>
-
         <section className="cp-section cp-all-menu">
           <div className="cp-section-heading"><div><span className="cp-kicker">Jelajahi SatuDesa</span><h2>Menu Portal Masyarakat</h2></div></div>
           <div className="cp-service-grid cp-portal-menu-grid">
