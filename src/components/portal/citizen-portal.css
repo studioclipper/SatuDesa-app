@@ -51,3 +51,14 @@
 }
 .cp-portal-menu-grid .cp-service-tile b{color:#263d63}
 .cp-portal-menu-grid .cp-service-tile:active{background:#e2ebff;transform:translateY(1px)}
+
+/* Interactive citizen welcome heading slider */
+.cp-welcome-slider{padding-bottom:48px;touch-action:pan-y}
+.cp-welcome-slider .cp-welcome-copy{animation:cp-hero-in .28s ease both}
+.cp-hero-controls{position:absolute;z-index:4;left:21px;bottom:12px;display:flex;align-items:center;gap:8px}
+.cp-hero-controls>button{width:25px;height:25px;border:1px solid rgba(44,91,165,.15);border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.72);color:#285db9}
+.cp-hero-dots{display:flex;align-items:center;gap:5px}
+.cp-hero-dots button{width:6px;height:6px;border:0;border-radius:999px;padding:0;background:#a9bbd8;transition:width .2s,background .2s}
+.cp-hero-dots button[aria-current="true"]{width:19px;background:#2f66d0}
+@keyframes cp-hero-in{from{opacity:.45;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.cp-welcome-slider .cp-welcome-copy{animation:none}.cp-hero-dots button{transition:none}}
