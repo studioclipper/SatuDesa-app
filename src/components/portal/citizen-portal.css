@@ -142,3 +142,18 @@
 .citizen-portal[data-theme="dark"] .cp-form button{color:#fff}
 .citizen-portal[data-theme="dark"] .cp-dialog{background:#142137!important;border-color:#344966!important;color:#e8eefb!important}
 @media(prefers-reduced-motion:reduce){.cp-header-actions .cp-icon-button{transition:none}}
+
+.cp-notification-trigger{position:relative}
+.cp-notification-count{position:absolute;right:-4px;top:-5px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:#e34b5f;color:#fff;font-size:9px;font-weight:800;line-height:16px;text-align:center;border:2px solid #fff}
+.cp-notification-list{display:grid;gap:9px;max-height:55vh;overflow:auto}
+.cp-notification-item{display:flex;gap:10px;padding:12px;border:1px solid var(--cp-line);border-radius:14px;background:#f8faff}
+.cp-notification-item.is-unread{background:#edf4ff;border-color:#cbdcff}
+.cp-notification-symbol{display:grid;place-items:center;flex:0 0 34px;height:34px;border-radius:11px;background:#dce9ff;color:#3269c8}
+.cp-notification-item b{display:block;color:#20395f;font-size:13px}
+.cp-notification-item p{margin:3px 0;color:#526987;font-size:12px}
+.cp-notification-item time{font-size:10px;color:#8291a8}
+.citizen-portal[data-theme="dark"] .cp-notification-item{background:#172740;border-color:#344966}
+.citizen-portal[data-theme="dark"] .cp-notification-item.is-unread{background:#1d3556;border-color:#42618d}
+.citizen-portal[data-theme="dark"] .cp-notification-item b{color:#e8eefb}
+.citizen-portal[data-theme="dark"] .cp-notification-item p{color:#b5c5dd}
+.citizen-portal[data-theme="dark"] .cp-notification-count{border-color:#172740}
