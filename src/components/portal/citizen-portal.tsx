@@ -7,6 +7,7 @@ import {
   ArrowRight, Bell, CalendarDays, CheckCircle2, ChevronRight, CircleHelp,
   ClipboardList, FileText, Grid2X2, HandHeart, Home, MapPin, MessageCircle,
   Newspaper, Search, Send, ShieldCheck, Sparkles, UserRound, Wallet, X,
+  BellRing, CalendarRange, ChartNoAxesColumnIncreasing, FilePlus2, Headphones, Info, Megaphone,
 } from "lucide-react";
 import type { SessionContext } from "@/lib/auth/server";
 import { SatuDesaLogo } from "@/components/brand/satudesa-logo";
@@ -110,7 +111,6 @@ export function CitizenPortal({ context }: { context: SessionContext }) {
   return <div className="citizen-portal">
     <header className="cp-header">
       <Link href="/citizen" aria-label="Beranda Portal Masyarakat"><SatuDesaLogo markClassName="h-9 w-9" /></Link>
-      <div className="cp-village"><MapPin size={14}/><span>{context.villageName ?? "Desa Anda"}</span></div>
       <button className="cp-icon-button" aria-label="Notifikasi" onClick={() => setNotice("Anda sudah melihat informasi terbaru.")}><Bell size={19}/></button>
     </header>
 
@@ -143,6 +143,26 @@ export function CitizenPortal({ context }: { context: SessionContext }) {
             <button className="cp-service-tile cp-tone-more" onClick={() => setTab("services")}><span><Grid2X2 size={22}/></span><b>Semua layanan</b></button>
           </div>
           {!loading && services.length === 0 && <p className="cp-empty-inline">Katalog layanan desa belum tersedia.</p>}
+        </section>
+
+        <section className="cp-section cp-all-menu">
+          <div className="cp-section-heading"><div><span className="cp-kicker">Jelajahi SatuDesa</span><h2>Menu Portal Masyarakat</h2></div></div>
+          <div className="cp-service-grid cp-portal-menu-grid">
+            <button className="cp-service-tile cp-tone-0" onClick={() => setTab("home")}><span><Home size={22}/></span><b>Beranda</b></button>
+            <button className="cp-service-tile cp-tone-1" onClick={() => setTab("services")}><span><Grid2X2 size={22}/></span><b>Layanan Administrasi</b></button>
+            <button className="cp-service-tile cp-tone-2" onClick={() => { setSelectedService(services[0]?.id ?? ""); setModal("request"); }}><span><FilePlus2 size={22}/></span><b>Pengajuan Surat</b></button>
+            <button className="cp-service-tile cp-tone-3" onClick={() => setTab("activity")}><span><ClipboardList size={22}/></span><b>Riwayat Permohonan</b></button>
+            <button className="cp-service-tile cp-tone-4" onClick={() => setModal("complaint")}><span><MessageCircle size={22}/></span><b>Pengaduan Masyarakat</b></button>
+            <button className="cp-service-tile cp-tone-5" onClick={() => setModal("complaint")}><span><HandHeart size={22}/></span><b>Aspirasi Warga</b></button>
+            <button className="cp-service-tile cp-tone-0" onClick={() => setTab("news")}><span><Newspaper size={22}/></span><b>Berita Desa</b></button>
+            <button className="cp-service-tile cp-tone-1" onClick={() => setNotice(announcements[0]?.title ? announcements[0].title + ": " + (announcements[0].summary ?? announcements[0].body) : "Belum ada pengumuman desa terbaru.")}><span><Megaphone size={22}/></span><b>Pengumuman Desa</b></button>
+            <button className="cp-service-tile cp-tone-2" onClick={() => setNotice("Agenda kegiatan desa akan ditampilkan setelah data agenda tersedia.")}><span><CalendarRange size={22}/></span><b>Agenda Kegiatan</b></button>
+            <button className="cp-service-tile cp-tone-3" onClick={() => setNotice("Informasi transparansi APBDes akan ditampilkan setelah data anggaran publik tersedia.")}><span><ChartNoAxesColumnIncreasing size={22}/></span><b>Transparansi APBDes</b></button>
+            <button className="cp-service-tile cp-tone-4" onClick={() => setNotice("Informasi desa: " + (context.villageName ?? "Desa belum ditentukan"))}><span><Info size={22}/></span><b>Informasi Desa</b></button>
+            <button className="cp-service-tile cp-tone-5" onClick={() => setNotice("Belum ada notifikasi baru. Periksa kembali setelah ada pembaruan layanan.")}><span><BellRing size={22}/></span><b>Notifikasi</b></button>
+            <button className="cp-service-tile cp-tone-0" onClick={() => setTab("profile")}><span><UserRound size={22}/></span><b>Profil Saya</b></button>
+            <button className="cp-service-tile cp-tone-1" onClick={() => setNotice("Untuk bantuan, silakan kirim pesan melalui Pengaduan Masyarakat.")}><span><Headphones size={22}/></span><b>Bantuan</b></button>
+          </div>
         </section>
 
         <section className="cp-section cp-activity-preview">
@@ -179,7 +199,7 @@ export function CitizenPortal({ context }: { context: SessionContext }) {
       </section>}
 
       {tab === "profile" && <section className="cp-page-section">
-        <span className="cp-kicker">Akun warga</span><h1>Profil saya</h1><div className="cp-profile-card"><div className="cp-avatar">{context.fullName.slice(0,1).toUpperCase()}</div><div><b>{context.fullName}</b><span>{context.email}</span><small>{context.villageName ?? "Masyarakat"}</small></div></div>
+        <span className="cp-kicker">Akun warga</span><h1>Profil saya</h1><div className="cp-profile-card"><div className="cp-avatar">{context.fullName.slice(0,1).toUpperCase()}</div><div className="cp-profile-identity"><b>{context.fullName}</b><span>{context.email}</span><small className="cp-village-indicator"><MapPin size={13}/><span>Terdaftar di {context.villageName ?? "Desa belum dipilih"}</span></small></div></div>
         <div className="cp-profile-links"><div><ShieldCheck size={19}/><span>Keamanan akun</span><ChevronRight size={17}/></div><div><CircleHelp size={19}/><span>Bantuan layanan</span><ChevronRight size={17}/></div></div>
         <button className="cp-logout" onClick={logout}>Keluar dari akun</button>
       </section>}
