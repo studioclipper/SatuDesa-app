@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  ArrowRight, Bell, CalendarDays, CheckCircle2, ChevronRight, CircleHelp,
+  ArrowRight, Bell, CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, CircleHelp,
   ClipboardList, FileText, Grid2X2, HandHeart, Home, MapPin, MessageCircle,
   Newspaper, Search, Send, ShieldCheck, Sparkles, UserRound, Wallet, X,
   BellRing, CalendarRange, ChartNoAxesColumnIncreasing, FilePlus2, Headphones, Info, Megaphone,
@@ -28,6 +28,7 @@ const statusLabel: Record<string, string> = { submitted: "Diajukan", in_review: 
 export function CitizenPortal({ context }: { context: SessionContext }) {
   const router = useRouter();
   const [tab, setTab] = useState<Tab>("home");
+  const [heroSlide, setHeroSlide] = useState(0);
   const [modal, setModal] = useState<Modal>(null);
   const [services, setServices] = useState<Service[]>([]);
   const [news, setNews] = useState<News[]>([]);
@@ -116,13 +117,30 @@ export function CitizenPortal({ context }: { context: SessionContext }) {
 
     <main className="cp-main">
       {tab === "home" && <>
-        <section className="cp-welcome">
-          <div className="cp-welcome-copy">
-            <span className="cp-eyebrow"><Sparkles size={13}/> Portal layanan warga</span>
-            <h1>Selamat datang,<br/><strong>{greeting}!</strong></h1>
-            <p>Urus kebutuhan desa lebih mudah, dari mana saja.</p>
+        <section className="cp-welcome cp-welcome-slider" aria-roledescription="carousel" aria-label="Informasi Portal Masyarakat">
+          <div className="cp-welcome-copy" key={heroSlide}>
+            {heroSlide === 0 ? <>
+              <span className="cp-eyebrow"><Sparkles size={13}/> Portal layanan warga</span>
+              <h1>Selamat datang,<br/><strong>{greeting}!</strong></h1>
+              <p>Urus kebutuhan desa lebih mudah, dari mana saja.</p>
+            </> : heroSlide === 1 ? <>
+              <span className="cp-eyebrow"><Newspaper size={13}/> Kabar desa</span>
+              <h1>Informasi desa<br/><strong>lebih dekat.</strong></h1>
+              <p>Baca berita dan pengumuman terbaru dari desa Anda.</p>
+            </> : <>
+              <span className="cp-eyebrow"><ClipboardList size={13}/> Layanan warga</span>
+              <h1>Pantau layanan<br/><strong>lebih mudah.</strong></h1>
+              <p>Ajukan kebutuhan administrasi dan cek perkembangannya.</p>
+            </>}
           </div>
           <div className="cp-village-art" aria-hidden="true"><div className="cp-sun"/><div className="cp-house"><span/></div><div className="cp-tree cp-tree-one"/><div className="cp-tree cp-tree-two"/></div>
+          <div className="cp-hero-controls">
+            <button type="button" aria-label="Slide sebelumnya" onClick={() => setHeroSlide(value => (value + 2) % 3)}><ChevronLeft size={15}/></button>
+            <div className="cp-hero-dots" aria-label={`Slide ${heroSlide + 1} dari 3`}>
+              {[0,1,2].map(index => <button key={index} type="button" aria-label={`Buka slide ${index + 1}`} aria-current={heroSlide === index ? "true" : undefined} onClick={() => setHeroSlide(index)} />)}
+            </div>
+            <button type="button" aria-label="Slide berikutnya" onClick={() => setHeroSlide(value => (value + 1) % 3)}><ChevronRight size={15}/></button>
+          </div>
         </section>
 
         <button className="cp-primary-banner" onClick={() => { setSelectedService(services[0]?.id ?? ""); setModal("request"); }}>
