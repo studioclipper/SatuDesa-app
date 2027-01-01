@@ -1,0 +1,226 @@
+"use client";
+
+import { useEffect, useMemo, useState, type FormEvent } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import {
+  ArrowRight, Bell, CalendarDays, CheckCircle2, ChevronRight, CircleHelp,
+  ClipboardList, FileText, Grid2X2, HandHeart, Home, MapPin, MessageCircle,
+  Newspaper, Search, Send, ShieldCheck, Sparkles, UserRound, Wallet, X,
+} from "lucide-react";
+import type { SessionContext } from "@/lib/auth/server";
+import { SatuDesaLogo } from "@/components/brand/satudesa-logo";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import "./citizen-portal.css";
+
+type Service = { id: string; code: string; name: string; description: string; requirements: string[]; estimated_days: number; fee_amount: number };
+type News = { id: string; title: string; slug: string; excerpt: string | null; cover_image_url: string | null; category: string; published_at: string; views_count: number; is_featured: boolean };
+type RequestRow = { id: string; service_type: string; subject: string; status: string; created_at: string };
+type Announcement = { id: string; title: string; summary: string | null; body: string; published_at: string | null; status: string };
+type Tab = "home" | "services" | "activity" | "news" | "profile";
+type Modal = "request" | "complaint" | null;
+
+const serviceIcons = [FileText, ClipboardList, Wallet, ShieldCheck, HandHeart, CircleHelp];
+const statusLabel: Record<string, string> = { submitted: "Diajukan", in_review: "Sedang diperiksa", needs_revision: "Perlu dilengkapi", approved: "Disetujui", rejected: "Ditolak", completed: "Selesai", in_progress: "Diproses" };
+
+export function CitizenPortal({ context }: { context: SessionContext }) {
+  const router = useRouter();
+  const [tab, setTab] = useState<Tab>("home");
+  const [modal, setModal] = useState<Modal>(null);
+  const [services, setServices] = useState<Service[]>([]);
+  const [news, setNews] = useState<News[]>([]);
+  const [requests, setRequests] = useState<RequestRow[]>([]);
+  const [announcements, setAnnouncements] = useState<Announcement[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [query, setQuery] = useState("");
+  const [notice, setNotice] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [selectedService, setSelectedService] = useState("");
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    Promise.all([
+      fetch("/api/v1/services").then(r => r.json()),
+      fetch("/api/v1/news").then(r => r.json()),
+      fetch("/api/v1/requests").then(r => r.json()),
+      fetch("/api/v1/announcements").then(r => r.json()),
+    ]).then(([serviceData, newsData, requestData, announcementData]) => {
+      if (!active) return;
+      setServices(serviceData.data ?? []);
+      setNews(newsData.data ?? []);
+      setRequests(requestData.data ?? []);
+      setAnnouncements(announcementData.data ?? []);
+    }).catch(() => {
+      if (active) setNotice("Sebagian informasi belum dapat dimuat. Silakan muat ulang halaman.");
+    }).finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [refreshKey]);
+
+  const filteredServices = useMemo(() => services.filter(service =>
+    (service.name + " " + service.description).toLowerCase().includes(query.toLowerCase())
+  ), [services, query]);
+
+  async function submitRequest(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    setSubmitting(true);
+    const response = await fetch("/api/v1/requests", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ serviceCatalogId: form.get("serviceCatalogId"), subject: form.get("subject"), description: form.get("description") }),
+    });
+    const result = await response.json().catch(() => ({}));
+    setSubmitting(false);
+    if (!response.ok) { setNotice(result.error ?? "Permohonan belum berhasil dikirim."); return; }
+    setModal(null); setNotice("Permohonan berhasil dikirim. Pantau perkembangannya di menu Aktivitas.");
+    setTab("activity"); setRefreshKey(value => value + 1);
+  }
+
+  async function submitComplaint(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    setSubmitting(true);
+    const response = await fetch("/api/v1/complaints", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ subject: form.get("subject"), category: form.get("category"), description: form.get("description") }),
+    });
+    const result = await response.json().catch(() => ({}));
+    setSubmitting(false);
+    if (!response.ok) { setNotice(result.error ?? "Pengaduan belum berhasil dikirim."); return; }
+    setModal(null); setNotice("Pengaduan berhasil dikirim ke pemerintah desa.");
+  }
+
+  async function logout() {
+    await fetch("/api/auth/logout", { method: "POST" });
+    router.replace("/login");
+    router.refresh();
+  }
+
+  const greeting = context.fullName.split(" ")[0] || "Warga";
+  const latestNews = news.slice(0, 3);
+  const navItems: { id: Tab; label: string; icon: typeof Home }[] = [
+    { id: "home", label: "Beranda", icon: Home },
+    { id: "services", label: "Layanan", icon: Grid2X2 },
+    { id: "activity", label: "Aktivitas", icon: ClipboardList },
+    { id: "news", label: "Berita", icon: Newspaper },
+    { id: "profile", label: "Profil", icon: UserRound },
+  ];
+
+  return <div className="citizen-portal">
+    <header className="cp-header">
+      <Link href="/" aria-label="SatuDesa"><SatuDesaLogo markClassName="h-9 w-9" /></Link>
+      <div className="cp-village"><MapPin size={14}/><span>{context.villageName ?? "Desa Anda"}</span></div>
+      <button className="cp-icon-button" aria-label="Notifikasi" onClick={() => setNotice("Anda sudah melihat informasi terbaru.")}><Bell size={19}/></button>
+    </header>
+
+    <main className="cp-main">
+      {tab === "home" && <>
+        <section className="cp-welcome">
+          <div className="cp-welcome-copy">
+            <span className="cp-eyebrow"><Sparkles size={13}/> Portal layanan warga</span>
+            <h1>Selamat datang,<br/><strong>{greeting}!</strong></h1>
+            <p>Urus kebutuhan desa lebih mudah, dari mana saja.</p>
+          </div>
+          <div className="cp-village-art" aria-hidden="true"><div className="cp-sun"/><div className="cp-house"><span/></div><div className="cp-tree cp-tree-one"/><div className="cp-tree cp-tree-two"/></div>
+        </section>
+
+        <button className="cp-primary-banner" onClick={() => { setSelectedService(services[0]?.id ?? ""); setModal("request"); }}>
+          <span className="cp-banner-icon"><FileText size={25}/></span>
+          <span><b>Ajukan layanan desa</b><small>Mulai permohonan surat dan administrasi</small></span>
+          <span className="cp-banner-arrow"><ArrowRight size={19}/></span>
+        </button>
+
+        <section className="cp-section">
+          <div className="cp-section-heading"><div><span className="cp-kicker">Akses cepat</span><h2>Layanan masyarakat</h2></div><button onClick={() => setTab("services")}>Lihat semua <ChevronRight size={15}/></button></div>
+          <div className="cp-service-grid">
+            {services.slice(0, 7).map((service, index) => {
+              const Icon = serviceIcons[index % serviceIcons.length];
+              return <button className={`cp-service-tile cp-tone-${index % 6}`} key={service.id} onClick={() => { setSelectedService(service.id); setModal("request"); }}>
+                <span><Icon size={22}/></span><b>{service.name}</b>
+              </button>;
+            })}
+            <button className="cp-service-tile cp-tone-more" onClick={() => setTab("services")}><span><Grid2X2 size={22}/></span><b>Semua layanan</b></button>
+          </div>
+          {!loading && services.length === 0 && <p className="cp-empty-inline">Katalog layanan desa belum tersedia.</p>}
+        </section>
+
+        <section className="cp-section cp-activity-preview">
+          <div className="cp-section-heading"><div><span className="cp-kicker">Pantau pengajuan</span><h2>Status layanan</h2></div><button onClick={() => setTab("activity")}>Lihat semua <ChevronRight size={15}/></button></div>
+          {requests.length ? requests.slice(0, 2).map(item => <div className="cp-request-row" key={item.id}><span className="cp-request-symbol"><FileText size={18}/></span><div><b>{item.subject}</b><small>{item.service_type}</small></div><span className={`cp-status cp-status-${item.status}`}>{statusLabel[item.status] ?? item.status}</span></div>) : <div className="cp-empty"><ClipboardList size={24}/><b>Belum ada permohonan</b><span>Pengajuan layanan Anda akan tampil di sini.</span></div>}
+        </section>
+
+        {announcements.length > 0 && <section className="cp-announcement"><span><CalendarDays size={18}/></span><div><b>Informasi desa</b><p>{announcements[0].title}</p><small>{announcements[0].summary ?? announcements[0].body}</small></div></section>}
+
+        <section className="cp-section">
+          <div className="cp-section-heading"><div><span className="cp-kicker">Kabar terbaru</span><h2>Berita desa</h2></div><button onClick={() => setTab("news")}>Lihat semua <ChevronRight size={15}/></button></div>
+          <NewsList items={latestNews} loading={loading}/>
+        </section>
+      </>}
+
+      {tab === "services" && <section className="cp-page-section">
+        <span className="cp-kicker">Pusat pelayanan</span><h1>Semua layanan</h1><p className="cp-page-intro">Pilih layanan yang Anda butuhkan. Persyaratan dan estimasi waktu mengikuti katalog resmi desa.</p>
+        <label className="cp-search"><Search size={17}/><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Cari layanan desa..."/></label>
+        <div className="cp-service-list">{filteredServices.map((service, index) => { const Icon = serviceIcons[index % serviceIcons.length]; return <button key={service.id} className="cp-service-list-item" onClick={() => { setSelectedService(service.id); setModal("request"); }}><span className={`cp-service-list-icon cp-tone-${index % 6}`}><Icon size={21}/></span><span><b>{service.name}</b><small>{service.description || "Layanan administrasi desa"}</small><em>{service.estimated_days} hari kerja · {service.fee_amount ? `Rp ${service.fee_amount.toLocaleString("id-ID")}` : "Gratis"}</em></span><ChevronRight size={18}/></button>; })}</div>
+        {!loading && filteredServices.length === 0 && <div className="cp-empty"><Grid2X2 size={25}/><b>Layanan tidak ditemukan</b><span>Coba kata kunci lain atau hubungi kantor desa.</span></div>}
+      </section>}
+
+      {tab === "activity" && <section className="cp-page-section">
+        <span className="cp-kicker">Riwayat Anda</span><h1>Aktivitas layanan</h1><p className="cp-page-intro">Pantau status permohonan yang Anda kirim ke pemerintah desa.</p>
+        <div className="cp-activity-list">{requests.map(item => <article className="cp-activity-card" key={item.id}><div className="cp-activity-card-top"><span><FileText size={18}/></span><time>{new Date(item.created_at).toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"})}</time></div><h3>{item.subject}</h3><p>{item.service_type}</p><span className={`cp-status cp-status-${item.status}`}>{statusLabel[item.status] ?? item.status}</span></article>)}</div>
+        {!loading && requests.length === 0 && <div className="cp-empty"><ClipboardList size={25}/><b>Belum ada aktivitas</b><span>Permohonan layanan yang Anda ajukan akan tercatat di sini.</span><button onClick={() => setTab("services")}>Jelajahi layanan</button></div>}
+        <button className="cp-outline-action" onClick={() => setModal("complaint")}><MessageCircle size={17}/> Sampaikan pengaduan</button>
+      </section>}
+
+      {tab === "news" && <section className="cp-page-section">
+        <span className="cp-kicker">Informasi dan kabar</span><h1>Berita desa</h1><p className="cp-page-intro">Informasi terbaru dari desa dan SatuDesa, terhubung langsung dengan pusat berita.</p>
+        <NewsList items={news} loading={loading}/>
+        <Link href="/berita" className="cp-all-news-link">Buka pusat berita SatuDesa <ArrowRight size={16}/></Link>
+      </section>}
+
+      {tab === "profile" && <section className="cp-page-section">
+        <span className="cp-kicker">Akun warga</span><h1>Profil saya</h1><div className="cp-profile-card"><div className="cp-avatar">{context.fullName.slice(0,1).toUpperCase()}</div><div><b>{context.fullName}</b><span>{context.email}</span><small>{context.villageName ?? "Masyarakat"}</small></div></div>
+        <div className="cp-profile-links"><div><ShieldCheck size={19}/><span>Keamanan akun</span><ChevronRight size={17}/></div><div><CircleHelp size={19}/><span>Bantuan layanan</span><ChevronRight size={17}/></div></div>
+        <button className="cp-logout" onClick={logout}>Keluar dari akun</button>
+      </section>}
+    </main>
+
+    <nav className="cp-bottom-nav" aria-label="Navigasi portal masyarakat">
+      {navItems.map(item => { const Icon = item.icon; return <button key={item.id} className={tab === item.id ? "is-active" : ""} onClick={() => { setTab(item.id); setQuery(""); }}><Icon size={20}/><span>{item.label}</span></button>; })}
+    </nav>
+
+    <Dialog open={modal === "request"} onOpenChange={open => !open && setModal(null)}>
+      <DialogContent className="cp-dialog">
+        <DialogHeader><DialogTitle>Ajukan layanan desa</DialogTitle><DialogDescription>Isi kebutuhan Anda. Permohonan akan diteruskan ke petugas desa.</DialogDescription></DialogHeader>
+        <form className="cp-form" onSubmit={submitRequest}>
+          <label>Jenis layanan<select name="serviceCatalogId" required value={selectedService} onChange={event => setSelectedService(event.target.value)}><option value="">Pilih layanan</option>{services.map(service => <option key={service.id} value={service.id}>{service.name}</option>)}</select></label>
+          <label>Judul permohonan<input name="subject" required minLength={3} maxLength={160} placeholder="Contoh: Permohonan surat pengantar"/></label>
+          <label>Keterangan<textarea name="description" rows={4} maxLength={4000} placeholder="Jelaskan kebutuhan atau informasi tambahan..."/></label>
+          <Button type="submit" disabled={submitting || !services.length} className="w-full">{submitting ? "Mengirim..." : "Kirim permohonan"} <Send size={16}/></Button>
+        </form>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog open={modal === "complaint"} onOpenChange={open => !open && setModal(null)}>
+      <DialogContent className="cp-dialog">
+        <DialogHeader><DialogTitle>Kirim pengaduan</DialogTitle><DialogDescription>Sampaikan masukan atau kendala kepada pemerintah desa.</DialogDescription></DialogHeader>
+        <form className="cp-form" onSubmit={submitComplaint}>
+          <label>Subjek pengaduan<input name="subject" required minLength={4} maxLength={160} placeholder="Ringkas masalah yang dialami"/></label>
+          <label>Kategori<select name="category"><option value="Layanan publik">Layanan publik</option><option value="Infrastruktur">Infrastruktur</option><option value="Administrasi">Administrasi</option><option value="Lainnya">Lainnya</option></select></label>
+          <label>Detail pengaduan<textarea name="description" required minLength={10} maxLength={4000} rows={4} placeholder="Ceritakan detail pengaduan..."/></label>
+          <Button type="submit" disabled={submitting} className="w-full">{submitting ? "Mengirim..." : "Kirim pengaduan"} <Send size={16}/></Button>
+        </form>
+      </DialogContent>
+    </Dialog>
+    {notice && <div className="cp-toast" role="status"><CheckCircle2 size={17}/><span>{notice}</span><button onClick={() => setNotice("")} aria-label="Tutup"><X size={16}/></button></div>}
+  </div>;
+}
+
+function NewsList({ items, loading }: { items: News[]; loading: boolean }) {
+  if (loading && !items.length) return <div className="cp-news-skeleton"><i/><i/><i/></div>;
+  if (!items.length) return <div className="cp-empty"><Newspaper size={25}/><b>Belum ada berita terbaru</b><span>Berita yang diterbitkan akan muncul di sini.</span></div>;
+  return <div className="cp-news-list">{items.map(item => <Link href={`/berita/${item.slug}`} className="cp-news-item" key={item.id}>
+    {item.cover_image_url ? <img src={item.cover_image_url} alt="" loading="lazy"/> : <div className="cp-news-placeholder"><Newspaper size={25}/></div>}
+    <span className="cp-news-copy"><small>{item.category || "Berita desa"} · {new Date(item.published_at).toLocaleDateString("id-ID",{day:"numeric",month:"short"})}</small><b>{item.title}</b><em>{item.excerpt}</em><strong>Baca selengkapnya <ArrowRight size={13}/></strong></span>
+  </Link>)}</div>;
+}
