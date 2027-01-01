@@ -218,3 +218,20 @@ button[aria-busy=true]{cursor:progress}
   .satudesa-auth-page::after,.satudesa-auth-page>section,.satudesa-auth-page form>div { animation:none!important; }
   .satudesa-auth-page section>a:first-child,.satudesa-auth-page form button[type="submit"] { transition:none!important; }
 }
+
+
+/* SatuDesa brand tokens: forest green + harvest gold */
+:root{
+  --sd-forest:#07543d;
+  --sd-forest-deep:#043d2d;
+  --sd-forest-mid:#0d7352;
+  --sd-gold:#e2a400;
+  --sd-gold-soft:#fff3c7;
+  --sd-brand-bg:#f3f8f4;
+  --sd-brand-line:#dce9df;
+  --primary:var(--sd-forest);
+  --sd-focus-ring:rgba(7,84,61,.22);
+}
+::selection{background:#d8ebdf;color:#06432f}
+button:focus-visible,a:focus-visible,[role=button]:focus-visible{outline-color:rgba(7,84,61,.42)}
+input:focus-visible,textarea:focus-visible,select:focus-visible{border-color:#3b8a68;box-shadow:0 0 0 4px var(--sd-focus-ring)}
