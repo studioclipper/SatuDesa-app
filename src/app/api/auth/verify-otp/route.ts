@@ -6,11 +6,11 @@ import { getSessionContext } from "@/lib/auth/server";
 import { roleHomes } from "@/lib/auth/roles";
 import { hashNik } from "@/lib/security/nik";
 
-const schema = z.object({ nik: z.string().trim().regex(/^\d{16}$/), token: z.string().trim().regex(/^\d{6}$/) });
+const schema = z.object({ nik: z.string().trim().regex(/^\d{16}$/), token: z.string().trim().regex(/^\d{8}$/) });
 
 export async function POST(req: Request) {
   const parsed = schema.safeParse(await req.json().catch(() => null));
-  if (!parsed.success) return NextResponse.json({ error: "Masukkan NIK dan OTP enam digit yang valid." }, { status: 400 });
+  if (!parsed.success) return NextResponse.json({ error: "Masukkan NIK dan OTP delapan digit yang valid." }, { status: 400 });
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
