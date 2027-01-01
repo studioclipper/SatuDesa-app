@@ -47,11 +47,16 @@ export function CitizenPortal({ context }: { context: SessionContext }) {
   const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
-    try {
-      setDarkMode(window.localStorage.getItem("satudesa-citizen-theme") === "dark");
-    } catch {
-      setDarkMode(false);
-    }
+    let active = true;
+    queueMicrotask(() => {
+      if (!active) return;
+      try {
+        setDarkMode(window.localStorage.getItem("satudesa-citizen-theme") === "dark");
+      } catch {
+        setDarkMode(false);
+      }
+    });
+    return () => { active = false; };
   }, []);
 
   useEffect(() => {
@@ -74,7 +79,7 @@ export function CitizenPortal({ context }: { context: SessionContext }) {
       fetch("/api/v1/requests").then(r => r.json()),
       fetch("/api/v1/announcements").then(r => r.json()),
       fetch("/api/v1/notifications").then(r => r.json()),
-    ]).then(([serviceData, newsData, requestData, announcementData]) => {
+    ]).then(([serviceData, newsData, requestData, announcementData, notificationData]) => {
       if (!active) return;
       setServices(serviceData.data ?? []);
       setNews(newsData.data ?? []);
