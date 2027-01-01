@@ -30,3 +30,24 @@
 .cp-profile-card .cp-profile-identity .cp-village-indicator{display:inline-flex;align-items:center;gap:6px;width:max-content;max-width:100%;margin-top:9px;padding:6px 9px;border-radius:999px;background:#e8f8ef;color:#16865f;font-size:10px;font-weight:800;line-height:1.3}
 .cp-profile-card .cp-profile-identity .cp-village-indicator span{display:inline;color:inherit;font-size:inherit;margin:0;overflow-wrap:anywhere}
 @media(max-width:420px){.cp-portal-menu-grid{gap:7px}.cp-portal-menu-grid .cp-service-tile{min-height:88px;padding-inline:3px}.cp-portal-menu-grid .cp-service-tile b{font-size:9px}}
+
+/* Unified monochrome service menu */
+.cp-portal-menu-grid .cp-service-tile,
+.cp-portal-menu-grid .cp-service-tile.cp-tone-0,
+.cp-portal-menu-grid .cp-service-tile.cp-tone-1,
+.cp-portal-menu-grid .cp-service-tile.cp-tone-2,
+.cp-portal-menu-grid .cp-service-tile.cp-tone-3,
+.cp-portal-menu-grid .cp-service-tile.cp-tone-4,
+.cp-portal-menu-grid .cp-service-tile.cp-tone-5{
+  background:linear-gradient(155deg,#f1f5ff 0%,#e8efff 100%);
+  border:1px solid #dce6fb;
+  color:#254b91;
+  box-shadow:0 5px 14px rgba(48,86,153,.055);
+}
+.cp-portal-menu-grid .cp-service-tile>span{
+  background:rgba(255,255,255,.88);
+  color:#3568c8;
+  border:1px solid rgba(255,255,255,.9);
+}
+.cp-portal-menu-grid .cp-service-tile b{color:#263d63}
+.cp-portal-menu-grid .cp-service-tile:active{background:#e2ebff;transform:translateY(1px)}
