@@ -26,7 +26,6 @@ html[data-theme=dark] .dashboard-shell .border-slate-200 { border-color:#26354a 
 .satudesa-login{min-height:100dvh;background:#f1f6f3!important;color:#18342f}
 .satudesa-login:before{position:absolute;inset:0;pointer-events:none;content:"";background:linear-gradient(120deg,rgba(220,237,226,.75),transparent 48%),radial-gradient(ellipse at 92% 8%,rgba(191,220,203,.5),transparent 32%)}
 .satudesa-login>div.relative{max-width:1320px}
-.satudesa-login header a>span{background:#176b55!important;border-radius:13px}
 .satudesa-login section{border:1px solid #dce8e1!important;border-radius:20px!important;box-shadow:0 24px 70px -38px rgba(25,73,52,.25)!important}
 .satudesa-login section>div:first-child{background:linear-gradient(145deg,#123f34 0%,#176b55 65%,#2b8066 100%)!important}
 .satudesa-login section>div:first-child p.text-blue-200{color:#c4e3d2!important}
