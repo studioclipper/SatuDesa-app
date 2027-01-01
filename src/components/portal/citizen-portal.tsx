@@ -141,7 +141,7 @@ export function CitizenPortal({ context }: { context: SessionContext }) {
     <header className="cp-header">
       <Link href="/citizen" aria-label="Beranda Portal Masyarakat"><SatuDesaLogo markClassName="h-9 w-9" /></Link>
       <div className="cp-header-actions">
-        <button className="cp-icon-button" type="button" aria-label="Notifikasi" title="Notifikasi" onClick={() => setNotice("Belum ada notifikasi baru. Pembaruan permohonan akan muncul di sini.")}><Bell size={18}/></button>
+        <button className="cp-icon-button cp-notification-trigger" type="button" aria-label={`Notifikasi, ${unreadCount} belum dibaca`} title="Notifikasi" onClick={() => setNotificationOpen(true)}><Bell size={18}/>{unreadCount > 0 && <span className="cp-notification-count">{unreadCount > 9 ? "9+" : unreadCount}</span>}</button>
         <button className="cp-icon-button" type="button" aria-label="Bantuan" title="Bantuan" onClick={() => setNotice("Butuh bantuan? Gunakan menu Pengaduan Masyarakat untuk menghubungi perangkat desa.")}><CircleHelp size={18}/></button>
         <button className="cp-icon-button" type="button" aria-label={darkMode ? "Aktifkan mode terang" : "Aktifkan mode gelap"} title={darkMode ? "Mode terang" : "Mode gelap"} aria-pressed={darkMode} onClick={() => setDarkMode(value => !value)}>{darkMode ? <Sun size={18}/> : <Moon size={18}/>}</button>
       </div>
