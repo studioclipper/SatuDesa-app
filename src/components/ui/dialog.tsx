@@ -17,7 +17,7 @@ export const DialogOverlay = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DialogPrimitive.Overlay
     ref={ref}
-    className={cn("sd-dialog-overlay fixed inset-0 z-[70] bg-slate-950/55 backdrop-blur-[3px]", className)}
+    className={cn("sd-dialog-overlay fixed inset-0 z-[70] bg-slate-950/55 backdrop-blur-[4px]", className)}
     {...props}
   />
 ));
@@ -40,7 +40,7 @@ export const DialogContent = React.forwardRef<
       <div className="sd-dialog-body">{children}</div>
       <DialogPrimitive.Close
         aria-label="Tutup dialog"
-        className="sd-dialog-close absolute right-3 top-3 z-20 inline-flex size-9 items-center justify-center rounded-xl bg-white/90 text-slate-500 shadow-sm transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 dark:bg-slate-800/90 dark:hover:bg-slate-700 dark:hover:text-white"
+        className="sd-dialog-close absolute right-4 top-4 z-20 inline-flex size-9 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-white shadow-sm transition hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
       >
         <X size={17} />
       </DialogPrimitive.Close>
@@ -50,11 +50,11 @@ export const DialogContent = React.forwardRef<
 DialogContent.displayName = "DialogContent";
 
 export function DialogHeader({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("flex flex-col gap-1.5", className)} {...props} />;
+  return <div className={cn("sd-dialog-header flex flex-col gap-1.5", className)} {...props} />;
 }
 export function DialogTitle({ className, ...props }: React.ComponentPropsWithoutRef<typeof DialogPrimitive.Title>) {
-  return <DialogPrimitive.Title className={cn("text-lg font-semibold tracking-tight", className)} {...props} />;
+  return <DialogPrimitive.Title className={cn("sd-dialog-title text-lg font-semibold tracking-tight", className)} {...props} />;
 }
 export function DialogDescription({ className, ...props }: React.ComponentPropsWithoutRef<typeof DialogPrimitive.Description>) {
-  return <DialogPrimitive.Description className={cn("text-sm leading-6 text-slate-500 dark:text-slate-400", className)} {...props} />;
+  return <DialogPrimitive.Description className={cn("sd-dialog-description text-sm leading-6 text-slate-500 dark:text-slate-400", className)} {...props} />;
 }
