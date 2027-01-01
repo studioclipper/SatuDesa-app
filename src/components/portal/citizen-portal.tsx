@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import {
   ArrowRight, Bell, CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, CircleHelp,
   ClipboardList, FileText, Grid2X2, HandHeart, Home, MapPin, MessageCircle,
-  Newspaper, Search, Send, ShieldCheck, Sparkles, UserRound, Wallet, X,
+  Newspaper, Search, Send, ShieldCheck, Sparkles, UserRound, Wallet, X, Sun, Moon,
   BellRing, CalendarRange, ChartNoAxesColumnIncreasing, FilePlus2, Headphones, Info, Megaphone,
 } from "lucide-react";
 import type { SessionContext } from "@/lib/auth/server";
@@ -29,6 +29,7 @@ export function CitizenPortal({ context }: { context: SessionContext }) {
   const router = useRouter();
   const [tab, setTab] = useState<Tab>("home");
   const [heroSlide, setHeroSlide] = useState(0);
+  const [darkMode, setDarkMode] = useState(false);
   const [modal, setModal] = useState<Modal>(null);
   const [services, setServices] = useState<Service[]>([]);
   const [news, setNews] = useState<News[]>([]);
@@ -40,6 +41,26 @@ export function CitizenPortal({ context }: { context: SessionContext }) {
   const [submitting, setSubmitting] = useState(false);
   const [selectedService, setSelectedService] = useState("");
   const [refreshKey, setRefreshKey] = useState(0);
+
+  useEffect(() => {
+    try {
+      setDarkMode(window.localStorage.getItem("satudesa-citizen-theme") === "dark");
+    } catch {
+      setDarkMode(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.dataset.citizenTheme = darkMode ? "dark" : "light";
+    try {
+      window.localStorage.setItem("satudesa-citizen-theme", darkMode ? "dark" : "light");
+    } catch {
+      // Theme still works for the current session when storage is unavailable.
+    }
+    return () => {
+      delete document.documentElement.dataset.citizenTheme;
+    };
+  }, [darkMode]);
 
   useEffect(() => {
     let active = true;
@@ -109,10 +130,14 @@ export function CitizenPortal({ context }: { context: SessionContext }) {
     { id: "profile", label: "Profil", icon: UserRound },
   ];
 
-  return <div className="citizen-portal">
+  return <div className="citizen-portal" data-theme={darkMode ? "dark" : "light"}>
     <header className="cp-header">
       <Link href="/citizen" aria-label="Beranda Portal Masyarakat"><SatuDesaLogo markClassName="h-9 w-9" /></Link>
-      <button className="cp-icon-button" aria-label="Notifikasi" onClick={() => setNotice("Anda sudah melihat informasi terbaru.")}><Bell size={19}/></button>
+      <div className="cp-header-actions">
+        <button className="cp-icon-button" type="button" aria-label="Notifikasi" title="Notifikasi" onClick={() => setNotice("Belum ada notifikasi baru. Pembaruan permohonan akan muncul di sini.")}><Bell size={18}/></button>
+        <button className="cp-icon-button" type="button" aria-label="Bantuan" title="Bantuan" onClick={() => setNotice("Butuh bantuan? Gunakan menu Pengaduan Masyarakat untuk menghubungi perangkat desa.")}><CircleHelp size={18}/></button>
+        <button className="cp-icon-button" type="button" aria-label={darkMode ? "Aktifkan mode terang" : "Aktifkan mode gelap"} title={darkMode ? "Mode terang" : "Mode gelap"} aria-pressed={darkMode} onClick={() => setDarkMode(value => !value)}>{darkMode ? <Sun size={18}/> : <Moon size={18}/>}</button>
+      </div>
     </header>
 
     <main className="cp-main">
