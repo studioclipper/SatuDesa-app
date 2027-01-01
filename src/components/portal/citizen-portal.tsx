@@ -19,6 +19,7 @@ type Service = { id: string; code: string; name: string; description: string; re
 type News = { id: string; title: string; slug: string; excerpt: string | null; cover_image_url: string | null; category: string; published_at: string; views_count: number; is_featured: boolean };
 type RequestRow = { id: string; service_type: string; subject: string; status: string; created_at: string };
 type Announcement = { id: string; title: string; summary: string | null; body: string; published_at: string | null; status: string };
+type CitizenNotification = { id: string; title: string; message: string; is_read: boolean; created_at: string };
 type Tab = "home" | "services" | "activity" | "news" | "profile";
 type Modal = "request" | "complaint" | null;
 
@@ -35,6 +36,9 @@ export function CitizenPortal({ context }: { context: SessionContext }) {
   const [news, setNews] = useState<News[]>([]);
   const [requests, setRequests] = useState<RequestRow[]>([]);
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
+  const [notifications, setNotifications] = useState<CitizenNotification[]>([]);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [notificationOpen, setNotificationOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
   const [notice, setNotice] = useState("");
@@ -69,12 +73,15 @@ export function CitizenPortal({ context }: { context: SessionContext }) {
       fetch("/api/v1/news").then(r => r.json()),
       fetch("/api/v1/requests").then(r => r.json()),
       fetch("/api/v1/announcements").then(r => r.json()),
+      fetch("/api/v1/notifications").then(r => r.json()),
     ]).then(([serviceData, newsData, requestData, announcementData]) => {
       if (!active) return;
       setServices(serviceData.data ?? []);
       setNews(newsData.data ?? []);
       setRequests(requestData.data ?? []);
       setAnnouncements(announcementData.data ?? []);
+      setNotifications(notificationData.data ?? []);
+      setUnreadCount(notificationData.unreadCount ?? 0);
     }).catch(() => {
       if (active) setNotice("Sebagian informasi belum dapat dimuat. Silakan muat ulang halaman.");
     }).finally(() => { if (active) setLoading(false); });
@@ -188,7 +195,7 @@ export function CitizenPortal({ context }: { context: SessionContext }) {
             <button className="cp-service-tile cp-tone-2" onClick={() => setNotice("Agenda kegiatan desa akan ditampilkan setelah data agenda tersedia.")}><span><CalendarRange size={22}/></span><b>Agenda Kegiatan</b></button>
             <button className="cp-service-tile cp-tone-3" onClick={() => setNotice("Informasi transparansi APBDes akan ditampilkan setelah data anggaran publik tersedia.")}><span><ChartNoAxesColumnIncreasing size={22}/></span><b>Transparansi APBDes</b></button>
             <button className="cp-service-tile cp-tone-4" onClick={() => setNotice("Informasi desa: " + (context.villageName ?? "Desa belum ditentukan"))}><span><Info size={22}/></span><b>Informasi Desa</b></button>
-            <button className="cp-service-tile cp-tone-5" onClick={() => setNotice("Belum ada notifikasi baru. Periksa kembali setelah ada pembaruan layanan.")}><span><BellRing size={22}/></span><b>Notifikasi</b></button>
+            <button className="cp-service-tile cp-tone-5" onClick={() => setNotificationOpen(true)}><span><BellRing size={22}/></span><b>Notifikasi</b></button>
             <button className="cp-service-tile cp-tone-0" onClick={() => setTab("profile")}><span><UserRound size={22}/></span><b>Profil Saya</b></button>
             <button className="cp-service-tile cp-tone-1" onClick={() => setNotice("Untuk bantuan, silakan kirim pesan melalui Pengaduan Masyarakat.")}><span><Headphones size={22}/></span><b>Bantuan</b></button>
           </div>
@@ -238,6 +245,24 @@ export function CitizenPortal({ context }: { context: SessionContext }) {
       {navItems.map(item => { const Icon = item.icon; return <button key={item.id} className={tab === item.id ? "is-active" : ""} onClick={() => { setTab(item.id); setQuery(""); }}><Icon size={20}/><span>{item.label}</span></button>; })}
     </nav>
 
+
+    <Dialog open={notificationOpen} onOpenChange={setNotificationOpen}>
+      <DialogContent className="cp-dialog">
+        <DialogHeader><DialogTitle>Notifikasi</DialogTitle><DialogDescription>Informasi terbaru terkait layanan dan akun Anda.</DialogDescription></DialogHeader>
+        <div className="cp-notification-list">
+          {notifications.length ? notifications.map(item => <article key={item.id} className={`cp-notification-item ${item.is_read ? "is-read" : "is-unread"}`}>
+            <span className="cp-notification-symbol"><BellRing size={17}/></span>
+            <div><b>{item.title}</b><p>{item.message}</p><time>{new Date(item.created_at).toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"})}</time></div>
+          </article>) : <div className="cp-empty"><Bell size={24}/><b>Belum ada notifikasi</b><span>Pembaruan layanan Anda akan muncul di sini.</span></div>}
+        </div>
+        {unreadCount > 0 && <Button type="button" className="w-full" onClick={async () => {
+          const response = await fetch("/api/v1/notifications", { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ markAllRead: true }) });
+          if (!response.ok) { setNotice("Notifikasi belum berhasil diperbarui."); return; }
+          setNotifications(items => items.map(item => ({ ...item, is_read: true })));
+          setUnreadCount(0);
+        }}>Tandai semua sudah dibaca</Button>}
+      </DialogContent>
+    </Dialog>
     <Dialog open={modal === "request"} onOpenChange={open => !open && setModal(null)}>
       <DialogContent className="cp-dialog">
         <DialogHeader><DialogTitle>Ajukan layanan desa</DialogTitle><DialogDescription>Isi kebutuhan Anda. Permohonan akan diteruskan ke petugas desa.</DialogDescription></DialogHeader>
