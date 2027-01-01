@@ -41,7 +41,6 @@ export function CitizenPortal({ context }: { context: SessionContext }) {
 
   useEffect(() => {
     let active = true;
-    setLoading(true);
     Promise.all([
       fetch("/api/v1/services").then(r => r.json()),
       fetch("/api/v1/news").then(r => r.json()),
