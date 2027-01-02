@@ -65,5 +65,10 @@ export async function POST(request: Request) {
     await admin.from("resident_families").delete().eq("id", family.id).eq("village_id", c.villageId);
     return NextResponse.json({ error: memberError.code === "23505" ? "Salah satu anggota sudah tercatat dalam KK lain." : "Anggota keluarga gagal disimpan." }, { status: 400 });
   }
-  const { error: syncError } = await admin.from("residents").update({ family_number: input.familyNumber }).eq("village_id", c.villageId).in("id", ids);\n  if (syncError) {\n    await admin.from("resident_families").delete().eq("id", family.id).eq("village_id", c.villageId);\n    return NextResponse.json({ error: "Nomor KK gagal disinkronkan ke data penduduk." }, { status: 400 });\n  }\n  return NextResponse.json({ data: { id: family.id }, message: "Data KK berhasil disimpan." }, { status: 201 });
+  const { error: syncError } = await admin.from("residents").update({ family_number: input.familyNumber }).eq("village_id", c.villageId).in("id", ids);
+  if (syncError) {
+    await admin.from("resident_families").delete().eq("id", family.id).eq("village_id", c.villageId);
+    return NextResponse.json({ error: "Nomor KK gagal disinkronkan ke data penduduk." }, { status: 400 });
+  }
+  return NextResponse.json({ data: { id: family.id }, message: "Data KK berhasil disimpan." }, { status: 201 });
 }
