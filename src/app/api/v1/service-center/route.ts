@@ -60,12 +60,14 @@ export async function POST(request:Request) {
   if (!isStaff && serviceRequest.applicant_id !== context.userId) return NextResponse.json({error:"Forbidden"},{status:403});
 
   if (input.action === "survey") {
+    if (serviceRequest.status !== "completed") return NextResponse.json({error:"Survei tersedia setelah permohonan selesai."},{status:409});
     if (serviceRequest.applicant_id !== context.userId) return NextResponse.json({error:"Survei hanya dapat dikirim pemohon."},{status:403});
     const {data,error} = await db.from("service_satisfaction_surveys").insert({village_id:context.villageId,request_id:input.requestId,respondent_id:context.userId,rating:input.rating,feedback:input.feedback}).select("id").single();
     if (error) return NextResponse.json({error:error.code==="23505"?"Survei untuk permohonan ini sudah pernah dikirim.":"Survei gagal disimpan."},{status:400});
     return NextResponse.json({data},{status:201});
   }
   if (input.action === "pickup") {
+    if (!["approved","completed"].includes(serviceRequest.status)) return NextResponse.json({error:"Jadwal pengambilan tersedia setelah permohonan disetujui."},{status:409});
     const {data,error} = await db.from("service_pickup_schedules").insert({village_id:context.villageId,request_id:input.requestId,applicant_id:serviceRequest.applicant_id,pickup_at:input.pickupAt,notes:input.notes}).select("id").single();
     if (error) return NextResponse.json({error:"Jadwal pengambilan gagal disimpan."},{status:400});
     return NextResponse.json({data},{status:201});
@@ -93,7 +95,7 @@ export async function POST(request:Request) {
   }
   if (input.action === "update_delivery") {
     const {data:task}=await db.from("service_delivery_tasks").select("id,request_id").eq("id",input.deliveryId).eq("village_id",context.villageId).maybeSingle();
-    if (!task) return NextResponse.json({error:"Tugas pengantaran tidak ditemukan."},{status:404});
+    if (!task || task.request_id !== input.requestId) return NextResponse.json({error:"Tugas pengantaran tidak ditemukan."},{status:404});
     const {data,error}=await db.from("service_delivery_tasks").update({status:input.status,delivered_at:input.status==="delivered"?new Date().toISOString():null,officer_id:context.userId}).eq("id",input.deliveryId).select("id").single();
     if (error) return NextResponse.json({error:"Status pengantaran gagal diperbarui."},{status:400});
     await db.from("service_tracking_events").insert({village_id:context.villageId,request_id:task.request_id,event_type:input.status==="delivered"?"delivered":input.status==="out_for_delivery"?"out_for_delivery":"delivery_assigned",title:"Status pengantaran: "+input.status.replaceAll("_"," "),actor_id:context.userId,visible_to_citizen:true});
@@ -110,6 +112,7 @@ export async function POST(request:Request) {
     return NextResponse.json({data:{verificationUrl:origin+"/verifikasi-surat?token="+token}});
   }
   if (input.action === "delivery") {
+    if (!["approved","completed"].includes(serviceRequest.status)) return NextResponse.json({error:"Pengantaran hanya dapat dibuat setelah permohonan disetujui."},{status:409});
     const {data,error} = await db.from("service_delivery_tasks").insert({village_id:context.villageId,request_id:input.requestId,applicant_id:serviceRequest.applicant_id,delivery_address:input.deliveryAddress,delivery_note:input.deliveryNote,scheduled_at:input.scheduledAt ?? null,status:"queued"}).select("id").single();
     if (error) return NextResponse.json({error:"Tugas pengantaran gagal dibuat."},{status:400});
     return NextResponse.json({data},{status:201});
