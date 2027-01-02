@@ -36,7 +36,8 @@ export async function GET() {
     db.from("service_findings").select("id,title,category,description,status,created_at").eq("village_id",context.villageId).order("created_at",{ascending:false}).limit(50),
     db.from("service_digital_deliveries").select("id,request_id,document_id,status,created_at").eq("village_id",context.villageId).order("created_at",{ascending:false}).limit(100),
   ]);
-  return NextResponse.json({data:requests ?? [],events:events.data ?? [],pickups:pickups.data ?? [],deliveries:deliveries.data ?? [],surveys:surveys.data ?? [],signatures:signatures.data ?? [],payments:payments.data ?? [],findings:findings.data ?? [],digitalDeliveries:digitalDeliveries.data ?? []});
+  const {data:documents} = staffRoles.includes(context.role) ? await db.from("documents").select("id,title").eq("village_id",context.villageId).order("created_at",{ascending:false}).limit(100) : {data:[]};
+  return NextResponse.json({data:requests ?? [],documents:documents ?? [],events:events.data ?? [],pickups:pickups.data ?? [],deliveries:deliveries.data ?? [],surveys:surveys.data ?? [],signatures:signatures.data ?? [],payments:payments.data ?? [],findings:findings.data ?? [],digitalDeliveries:digitalDeliveries.data ?? []});
 }
 
 export async function POST(request:Request) {
