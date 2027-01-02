@@ -5,7 +5,7 @@ The module at `/pelayanan-digital` extends the existing `service_requests` workf
 ## Included
 - Citizen and staff request tracking with tenant-scoped event history.
 - Random, non-guessable QR verification tokens. Only SHA-256 token hashes are stored; the public verification RPC returns limited document metadata and validity status.
-- Pickup scheduling, delivery task creation, and citizen satisfaction surveys.
+- Pickup scheduling, delivery task creation, private digital letter delivery/download, and citizen satisfaction surveys.
 - Service findings with reporter ownership and staff review visibility.
 - Portal links for citizens and staff.
 - Payment and electronic-signature lifecycle records with explicit provider configuration states.
@@ -27,7 +27,7 @@ Before enabling electronic signatures:
 4. Never treat a drawn signature image or a QR token alone as a legally valid certified electronic signature.
 
 ## Database deployment
-Migration: `20270102150000_digital_public_service_workflow.sql`.
+Migrations: `20270102150000_digital_public_service_workflow.sql`, `20270102153000_service_digital_delivery.sql`, and `20270102160000_service_center_tenant_guards.sql`.
 
 Review the migration against the target Supabase project, take a backup, and apply through the project's protected migration workflow. Do not apply it directly to production without review. The migration adds RLS-protected tables and a limited public verification RPC.
 
@@ -37,5 +37,5 @@ Review the migration against the target Supabase project, take a backup, and app
 - `npm run build`
 - Test all eight roles and cross-village isolation.
 - Test QR invalid, valid, and revoked tokens.
-- Test pickup ownership, duplicate surveys, and service finding visibility.
+- Test pickup ownership, private digital delivery downloads, duplicate surveys, and service finding visibility.
 - Test payment and PSrE callbacks only after real credentials are configured.
