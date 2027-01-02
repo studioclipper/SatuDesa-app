@@ -110,7 +110,7 @@ export function CitizenPortal({ context }: { context: SessionContext }) {
   return <div className="citizen-portal">
     <header className="cp-header">
       <Link href="/citizen" aria-label="Beranda Portal Masyarakat"><SatuDesaLogo markClassName="h-9 w-9" /></Link>
-      <div className="cp-village"><MapPin size={14}/><span>{context.villageName ?? "Desa Anda"}</span></div>
+      <div className="cp-village"><MapPin size={14}/><span>{context.villageName ?? "Desa Anda"}</span></div><Link href="/pelayanan-digital" className="rounded-full border border-teal-200 bg-teal-50 px-3 py-2 text-xs font-bold text-teal-800">Tracking surat</Link>
       <button className="cp-icon-button" aria-label="Notifikasi" onClick={() => setNotice("Anda sudah melihat informasi terbaru.")}><Bell size={19}/></button>
     </header>
 
