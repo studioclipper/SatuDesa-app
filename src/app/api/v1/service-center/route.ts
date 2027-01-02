@@ -60,12 +60,12 @@ export async function POST(request:Request) {
     if (error) return NextResponse.json({error:error.code==="23505"?"Survei untuk permohonan ini sudah pernah dikirim.":"Survei gagal disimpan."},{status:400});
     return NextResponse.json({data},{status:201});
   }
-  if (!isStaff) {
-    if (input.action !== "pickup") return NextResponse.json({error:"Aksi ini hanya dapat dilakukan petugas desa."},{status:403});
-    const {data,error} = await db.from("service_pickup_schedules").insert({village_id:context.villageId,request_id:input.requestId,applicant_id:context.userId,pickup_at:input.pickupAt,notes:input.notes}).select("id").single();
+  if (input.action === "pickup") {
+    const {data,error} = await db.from("service_pickup_schedules").insert({village_id:context.villageId,request_id:input.requestId,applicant_id:serviceRequest.applicant_id,pickup_at:input.pickupAt,notes:input.notes}).select("id").single();
     if (error) return NextResponse.json({error:"Jadwal pengambilan gagal disimpan."},{status:400});
     return NextResponse.json({data},{status:201});
   }
+  if (!isStaff) return NextResponse.json({error:"Aksi ini hanya dapat dilakukan petugas desa."},{status:403});
   if (input.action === "event") {
     const {data,error} = await db.from("service_tracking_events").insert({village_id:context.villageId,request_id:input.requestId,event_type:input.eventType,title:input.title,description:input.description,visible_to_citizen:input.visibleToCitizen,actor_id:context.userId}).select("id").single();
     if (error) return NextResponse.json({error:"Aktivitas tracking gagal disimpan."},{status:400});
