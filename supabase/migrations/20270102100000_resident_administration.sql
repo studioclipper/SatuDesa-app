@@ -19,7 +19,7 @@ create table if not exists public.resident_families (
   unique (id, village_id),
   constraint resident_families_head_same_village
     foreign key (head_resident_id, village_id)
-    references public.residents(id, village_id) on delete set null
+    references public.residents(id, village_id) on delete cascade
 );
 
 create table if not exists public.resident_family_members (
