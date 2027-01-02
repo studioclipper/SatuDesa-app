@@ -1,0 +1,89 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { ArrowLeft, ClipboardList, FilePlus2, House, Plus, RefreshCw, Search, Users } from "lucide-react";
+import Link from "next/link";
+import type { SessionContext } from "@/lib/auth/server";
+
+type Resident = { id: string; full_name: string; nik_masked: string | null; family_number: string | null };
+type Family = { id: string; family_number: string; address: string; resident_family_members?: { id: string; resident_id: string; relationship: string; is_head: boolean; residents?: { full_name: string; nik_masked: string | null } }[] };
+type Event = { id: string; event_type: string; event_date: string; status: string; reference_number: string | null; residents?: { full_name: string; nik_masked: string | null } };
+
+const eventLabels: Record<string,string> = { birth: "Kelahiran", death: "Kematian", move_in: "Penduduk masuk", move_out: "Penduduk keluar", marriage: "Perkawinan", divorce: "Perceraian", correction: "Perubahan data" };
+
+export function PopulationAdministration({ context }: { context: SessionContext }) {
+  const [tab, setTab] = useState<"families"|"events">("families");
+  const [residents, setResidents] = useState<Resident[]>([]);
+  const [families, setFamilies] = useState<Family[]>([]);
+  const [events, setEvents] = useState<Event[]>([]);
+  const [query, setQuery] = useState("");
+  const [notice, setNotice] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [familyOpen, setFamilyOpen] = useState(false);
+  const [eventOpen, setEventOpen] = useState(false);
+  const [refresh, setRefresh] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    Promise.all([
+      fetch("/api/v1/residents").then(r => r.json()),
+      fetch("/api/v1/resident-families").then(r => r.json()),
+      fetch("/api/v1/resident-events").then(r => r.json()),
+    ]).then(([r,f,e]) => {
+      if (!active) return;
+      setResidents(r.data ?? []); setFamilies(f.data ?? []); setEvents(e.data ?? []);
+      if (r.error || f.error || e.error) setNotice(r.error ?? f.error ?? e.error);
+    }).catch(() => { if (active) setNotice("Data administrasi kependudukan gagal dimuat."); });
+    return () => { active = false; };
+  }, [refresh]);
+
+  const filteredFamilies = useMemo(() => families.filter(f => f.family_number.toLowerCase().includes(query.toLowerCase()) ||
+    f.resident_family_members?.some(m => m.residents?.full_name.toLowerCase().includes(query.toLowerCase()))), [families, query]);
+
+  async function createFamily(form: HTMLFormElement) {
+    const data = new FormData(form);
+    const memberIds = data.getAll("memberId").map(String);
+    const relationships = data.getAll("relationship").map(String);
+    const headResidentId = String(data.get("headResidentId") ?? "");
+    const members = memberIds.map((residentId, i) => ({ residentId, relationship: relationships[i] || (residentId === headResidentId ? "Kepala keluarga" : "Anggota keluarga") }));
+    setBusy(true);
+    const response = await fetch("/api/v1/resident-families", { method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ familyNumber: data.get("familyNumber"), headResidentId, address: data.get("address"), members }) });
+    const result = await response.json().catch(() => ({}));
+    setBusy(false); setNotice(response.ok ? "Kartu keluarga berhasil dicatat." : result.error ?? "Data KK gagal disimpan.");
+    if (response.ok) { setFamilyOpen(false); setRefresh(v => v + 1); }
+  }
+
+  async function createEvent(form: HTMLFormElement) {
+    const data = new FormData(form);
+    setBusy(true);
+    const response = await fetch("/api/v1/resident-events", { method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ residentId: data.get("residentId"), eventType: data.get("eventType"), eventDate: data.get("eventDate"), referenceNumber: data.get("referenceNumber"), notes: data.get("notes") }) });
+    const result = await response.json().catch(() => ({}));
+    setBusy(false); setNotice(response.ok ? "Peristiwa penduduk berhasil dicatat." : result.error ?? "Peristiwa gagal disimpan.");
+    if (response.ok) { setEventOpen(false); setRefresh(v => v + 1); }
+  }
+
+  return <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+    <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/90 px-4 py-3 backdrop-blur-xl dark:border-slate-800 dark:bg-slate-900/90 sm:px-7">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3">
+        <div className="flex items-center gap-3"><Link href="/dashboard" className="rounded-xl border p-2 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800" aria-label="Kembali ke dashboard"><ArrowLeft size={18}/></Link><div><p className="text-xs text-slate-500">SatuDesa · Administrasi desa</p><h1 className="text-lg font-bold sm:text-xl">Administrasi Kependudukan</h1></div></div>
+        <span className="hidden rounded-full bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700 dark:bg-blue-950 dark:text-blue-200 sm:inline">{context.villageName ?? "Desa"}</span>
+      </div>
+    </header>
+    <main className="mx-auto max-w-7xl space-y-6 p-4 sm:p-7">
+      <section className="rounded-3xl bg-gradient-to-br from-blue-950 via-blue-900 to-indigo-800 p-6 text-white shadow-xl sm:p-8">
+        <p className="flex items-center gap-2 text-xs font-semibold text-blue-200"><Users size={15}/> DATA TERPADU WARGA</p>
+        <h2 className="mt-3 max-w-2xl text-2xl font-bold sm:text-3xl">Data keluarga dan peristiwa penduduk dalam satu tempat.</h2>
+        <p className="mt-2 max-w-2xl text-sm text-blue-100">Kelola kartu keluarga, susunan anggota, serta pencatatan kelahiran, kematian, dan perpindahan dengan pembatasan akses sesuai kewenangan.</p>
+        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3"><div className="rounded-2xl border border-white/15 bg-white/10 p-4"><b className="block text-2xl">{residents.length}</b><span className="text-xs text-blue-100">Penduduk termuat</span></div><div className="rounded-2xl border border-white/15 bg-white/10 p-4"><b className="block text-2xl">{families.length}</b><span className="text-xs text-blue-100">Kartu keluarga</span></div><div className="col-span-2 rounded-2xl border border-white/15 bg-white/10 p-4 sm:col-span-1"><b className="block text-2xl">{events.length}</b><span className="text-xs text-blue-100">Peristiwa tercatat</span></div></div>
+      </section>
+      {notice && <div role="status" className="rounded-2xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900 dark:border-blue-900 dark:bg-blue-950/50 dark:text-blue-100">{notice}</div>}
+      <section className="flex flex-wrap items-center justify-between gap-3"><div className="flex rounded-2xl border border-slate-200 bg-white p-1 dark:border-slate-800 dark:bg-slate-900"><button onClick={() => setTab("families")} className={`rounded-xl px-4 py-2 text-sm font-semibold ${tab==="families"?"bg-blue-700 text-white":"text-slate-500"}`}><House className="mr-2 inline" size={15}/> Data KK</button><button onClick={() => setTab("events")} className={`rounded-xl px-4 py-2 text-sm font-semibold ${tab==="events"?"bg-blue-700 text-white":"text-slate-500"}`}><ClipboardList className="mr-2 inline" size={15}/> Peristiwa</button></div><button onClick={() => setRefresh(v => v + 1)} className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900"><RefreshCw className="mr-2 inline" size={15}/> Muat ulang</button></section>
+      {tab === "families" ? <section className="space-y-4"><div className="flex flex-wrap items-center justify-between gap-3"><div className="relative min-w-52 flex-1"><Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Cari nomor KK atau nama kepala keluarga..." className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-3 text-sm outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-900"/></div><button onClick={() => setFamilyOpen(true)} className="rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-800"><Plus className="mr-1 inline" size={16}/> Tambah KK</button></div>
+      <div className="grid gap-4 md:grid-cols-2">{filteredFamilies.map(f=><article key={f.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900"><div className="flex items-start justify-between"><div><p className="text-xs text-slate-500">Nomor Kartu Keluarga</p><h3 className="mt-1 text-lg font-bold tracking-wide">{f.family_number}</h3></div><span className="rounded-full bg-blue-50 px-2.5 py-1 text-xs text-blue-700 dark:bg-blue-950 dark:text-blue-200">{f.resident_family_members?.length ?? 0} anggota</span></div><div className="mt-4 space-y-2">{f.resident_family_members?.map(m=><div key={m.id} className="flex items-center justify-between gap-3 border-t border-slate-100 pt-2 text-sm dark:border-slate-800"><span className="font-medium">{m.residents?.full_name ?? "Penduduk"}</span><span className="text-xs text-slate-500">{m.relationship}{m.is_head?" · Kepala keluarga":""}</span></div>)}</div><p className="mt-4 text-xs text-slate-500">{f.address || "Alamat belum dicatat"}</p></article>)}</div>{filteredFamilies.length===0&&<div className="rounded-2xl border border-dashed p-10 text-center text-sm text-slate-500">Belum ada data KK yang cocok.</div>}</section> : <section className="space-y-3"><div className="flex justify-end"><button onClick={() => setEventOpen(true)} className="rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white"><Plus className="mr-1 inline" size={16}/> Catat peristiwa</button></div>{events.map(e=><article key={e.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900"><div><b>{eventLabels[e.event_type] ?? e.event_type}</b><p className="mt-1 text-sm text-slate-500">{e.residents?.full_name ?? "Penduduk"} · {e.event_date}</p></div><span className="rounded-full bg-slate-100 px-3 py-1 text-xs dark:bg-slate-800">{e.status}</span></article>)}{events.length===0&&<div className="rounded-2xl border border-dashed p-10 text-center text-sm text-slate-500">Belum ada peristiwa penduduk.</div>}</section>}
+    </main>
+    {familyOpen && <div className="fixed inset-0 z-50 grid place-items-center bg-slate-950/60 p-4 backdrop-blur-sm"><form onSubmit={e=>{e.preventDefault();void createFamily(e.currentTarget);}} className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl dark:bg-slate-900"><div className="flex justify-between"><h3 className="text-lg font-bold">Tambah Kartu Keluarga</h3><button type="button" onClick={()=>setFamilyOpen(false)}>Tutup</button></div><label className="mt-4 block text-xs font-semibold">Nomor KK<input name="familyNumber" required minLength={8} maxLength={30} className="mt-1 w-full rounded-xl border p-3 text-sm dark:border-slate-700 dark:bg-slate-950"/></label><label className="mt-3 block text-xs font-semibold">Kepala keluarga<select name="headResidentId" required className="mt-1 w-full rounded-xl border p-3 text-sm dark:border-slate-700 dark:bg-slate-950">{residents.map(r=><option key={r.id} value={r.id}>{r.full_name} · {r.nik_masked}</option>)}</select></label><label className="mt-3 block text-xs font-semibold">Anggota keluarga<select name="memberId" multiple required className="mt-1 min-h-36 w-full rounded-xl border p-3 text-sm dark:border-slate-700 dark:bg-slate-950">{residents.map(r=><option key={r.id} value={r.id}>{r.full_name} · {r.nik_masked}</option>)}</select><span className="mt-1 block text-[11px] font-normal text-slate-500">Pilih kepala keluarga dan seluruh anggota. Gunakan Ctrl/Command untuk memilih lebih dari satu.</span></label><label className="mt-3 block text-xs font-semibold">Alamat<input name="address" maxLength={500} className="mt-1 w-full rounded-xl border p-3 text-sm dark:border-slate-700 dark:bg-slate-950"/></label><button disabled={busy} className="mt-5 w-full rounded-xl bg-blue-700 py-3 text-sm font-bold text-white disabled:opacity-50">{busy?"Menyimpan...":"Simpan KK"}</button></form></div>}
+    {eventOpen && <div className="fixed inset-0 z-50 grid place-items-center bg-slate-950/60 p-4 backdrop-blur-sm"><form onSubmit={e=>{e.preventDefault();void createEvent(e.currentTarget);}} className="w-full max-w-lg rounded-3xl bg-white p-6 shadow-2xl dark:bg-slate-900"><div className="flex justify-between"><h3 className="text-lg font-bold">Catat Peristiwa Penduduk</h3><button type="button" onClick={()=>setEventOpen(false)}>Tutup</button></div><label className="mt-4 block text-xs font-semibold">Penduduk<select name="residentId" required className="mt-1 w-full rounded-xl border p-3 text-sm dark:border-slate-700 dark:bg-slate-950">{residents.map(r=><option key={r.id} value={r.id}>{r.full_name} · {r.nik_masked}</option>)}</select></label><label className="mt-3 block text-xs font-semibold">Jenis peristiwa<select name="eventType" className="mt-1 w-full rounded-xl border p-3 text-sm dark:border-slate-700 dark:bg-slate-950">{Object.entries(eventLabels).map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label><label className="mt-3 block text-xs font-semibold">Tanggal<input name="eventDate" type="date" required defaultValue={new Date().toISOString().slice(0,10)} className="mt-1 w-full rounded-xl border p-3 text-sm dark:border-slate-700 dark:bg-slate-950"/></label><label className="mt-3 block text-xs font-semibold">Nomor dokumen pendukung<input name="referenceNumber" maxLength={80} className="mt-1 w-full rounded-xl border p-3 text-sm dark:border-slate-700 dark:bg-slate-950"/></label><label className="mt-3 block text-xs font-semibold">Catatan<textarea name="notes" maxLength={1000} className="mt-1 w-full rounded-xl border p-3 text-sm dark:border-slate-700 dark:bg-slate-950"/></label><button disabled={busy} className="mt-5 w-full rounded-xl bg-blue-700 py-3 text-sm font-bold text-white disabled:opacity-50">{busy?"Menyimpan...":"Simpan peristiwa"}</button></form></div>}
+  </div>;
+}
