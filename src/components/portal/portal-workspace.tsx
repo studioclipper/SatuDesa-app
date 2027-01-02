@@ -1,5 +1,5 @@
 "use client";
-import {useEffect,useState} from "react";import Link from "next/link";import {useRouter} from "next/navigation";import {Activity,Bell,BookOpen,Building2,CheckCircle2,ClipboardList,FileText,FolderOpen,Home,LayoutDashboard,LogOut,Menu,MessageSquareWarning,Moon,Newspaper,Search,ShieldCheck,Sun,Users,Wallet,X} from "lucide-react";import {roleLabels,type AppRole} from "@/lib/auth/roles";
+import {useEffect,useState} from "react";import Link from "next/link";import {useRouter} from "next/navigation";import {Activity,ArrowRight,Bell,BookOpen,Building2,CheckCircle2,ClipboardList,FileText,FolderOpen,Home,LayoutDashboard,LogOut,Menu,MessageSquareWarning,Moon,Newspaper,Search,ShieldCheck,Sun,Users,Wallet,X} from "lucide-react";import {roleLabels,type AppRole} from "@/lib/auth/roles";
 import { SatuDesaLogo } from "@/components/brand/satudesa-logo";
 import {Button} from "@/components/ui/button";import {Dialog,DialogContent,DialogDescription,DialogHeader,DialogTitle} from "@/components/ui/dialog";
 import "./portal-workspace.css";
