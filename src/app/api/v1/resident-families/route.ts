@@ -5,7 +5,7 @@ import { getSessionContext } from "@/lib/auth/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 const schema = z.object({
-  familyNumber: z.string().trim().regex(/^\\d{16}$/, "Nomor KK harus terdiri dari 16 digit."),
+  familyNumber: z.string().trim().regex(/^[0-9]{16}$/, "Nomor KK harus terdiri dari 16 digit."),
   headResidentId: z.string().uuid(),
   territoryId: z.string().uuid().nullable().optional(),
   address: z.string().trim().max(500).default(""),
