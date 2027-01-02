@@ -46,7 +46,11 @@ export async function GET(request: Request) {
  if(!staff.includes(c.role))return NextResponse.json({error:"Akses tidak diizinkan."},{status:403});
  const counts=await Promise.all(Object.entries(tables).map(async([name,table])=>{const {count,error}=await db.from(table).select("id",{count:"exact",head:true}).eq("village_id",c.villageId!);return [name,error?0:count??0] as const;}));
  const summary=Object.fromEntries(counts) as Record<string,number>;
- if(url.searchParams.get("format")==="csv"){const quote=(value:unknown)=>\x27"\x27+String(value??"").replaceAll(\x27"\x27,\x27""\x27)+\x27"\x27;const lines=["Modul,Jumlah",...Object.entries(summary).map(([name,count])=>[name,count].map(quote).join(","))];return new Response("\\uFEFF"+lines.join("\\r\\n"),{headers:{"content-type":"text/csv; charset=utf-8","content-disposition":\x27attachment; filename="laporan-ekonomi-desa.csv"\x27}});}
+ if(url.searchParams.get("format")==="csv"){
+  const quote=(value:unknown)=>'"'+String(value??"").replaceAll('"','""')+'"';
+  const lines=["Modul,Jumlah",...Object.entries(summary).map(([name,count])=>[name,count].map(quote).join(","))];
+  return new Response("\uFEFF"+lines.join("\r\n"),{headers:{"content-type":"text/csv; charset=utf-8","content-disposition":'attachment; filename="laporan-ekonomi-desa.csv"'}});
+ }
  return NextResponse.json({data:summary});
 }
 export async function POST(request: Request) {
