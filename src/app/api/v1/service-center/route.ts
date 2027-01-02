@@ -24,15 +24,16 @@ export async function GET() {
   const {data:requests,error} = await query;
   if (error) return NextResponse.json({error:"Permohonan layanan tidak dapat dimuat."},{status:400});
   const ids = (requests ?? []).map(item=>item.id);
-  const [events,pickups,deliveries,surveys,signatures,payments] = await Promise.all([
+  const [events,pickups,deliveries,surveys,signatures,payments,findings] = await Promise.all([
     ids.length ? db.from("service_tracking_events").select("id,request_id,event_type,title,description,visible_to_citizen,created_at").in("request_id",ids).order("created_at",{ascending:true}) : Promise.resolve({data:[],error:null}),
     ids.length ? db.from("service_pickup_schedules").select("id,request_id,pickup_at,notes,status").in("request_id",ids) : Promise.resolve({data:[],error:null}),
     ids.length ? db.from("service_delivery_tasks").select("id,request_id,delivery_address,status,scheduled_at,delivered_at").in("request_id",ids) : Promise.resolve({data:[],error:null}),
     ids.length ? db.from("service_satisfaction_surveys").select("id,request_id,rating,feedback,created_at").in("request_id",ids) : Promise.resolve({data:[],error:null}),
     ids.length ? db.from("service_electronic_signatures").select("id,request_id,status,provider").in("request_id",ids) : Promise.resolve({data:[],error:null}),
     ids.length ? db.from("service_payments").select("id,request_id,amount,currency,status,provider").in("request_id",ids) : Promise.resolve({data:[],error:null}),
+    db.from("service_findings").select("id,title,category,description,status,created_at").eq("village_id",context.villageId).order("created_at",{ascending:false}).limit(50),
   ]);
-  return NextResponse.json({data:requests ?? [],events:events.data ?? [],pickups:pickups.data ?? [],deliveries:deliveries.data ?? [],surveys:surveys.data ?? [],signatures:signatures.data ?? [],payments:payments.data ?? []});
+  return NextResponse.json({data:requests ?? [],events:events.data ?? [],pickups:pickups.data ?? [],deliveries:deliveries.data ?? [],surveys:surveys.data ?? [],signatures:signatures.data ?? [],payments:payments.data ?? [],findings:findings.data ?? []});
 }
 
 export async function POST(request:Request) {
