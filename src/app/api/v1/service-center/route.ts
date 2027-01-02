@@ -11,6 +11,7 @@ const schema = z.discriminatedUnion("action", [
   z.object({action:z.literal("pickup"),requestId:z.string().uuid(),pickupAt:z.string().datetime(),notes:z.string().max(500).default("")}),
   z.object({action:z.literal("delivery"),requestId:z.string().uuid(),deliveryAddress:z.string().trim().min(5).max(500),deliveryNote:z.string().max(500).default(""),scheduledAt:z.string().datetime().optional()}),
   z.object({action:z.literal("survey"),requestId:z.string().uuid(),rating:z.number().int().min(1).max(5),feedback:z.string().max(1000).default("")}),
+  z.object({action:z.literal("digital_delivery"),requestId:z.string().uuid(),documentId:z.string().uuid()}),
   z.object({action:z.literal("finding"),requestId:z.string().uuid().optional(),title:z.string().trim().min(4).max(160),category:z.string().trim().min(2).max(60),description:z.string().trim().min(10).max(3000)}),
 ]);
 
@@ -24,7 +25,7 @@ export async function GET() {
   const {data:requests,error} = await query;
   if (error) return NextResponse.json({error:"Permohonan layanan tidak dapat dimuat."},{status:400});
   const ids = (requests ?? []).map(item=>item.id);
-  const [events,pickups,deliveries,surveys,signatures,payments,findings] = await Promise.all([
+  const [events,pickups,deliveries,surveys,signatures,payments,findings,digitalDeliveries] = await Promise.all([
     ids.length ? db.from("service_tracking_events").select("id,request_id,event_type,title,description,visible_to_citizen,created_at").in("request_id",ids).order("created_at",{ascending:true}) : Promise.resolve({data:[],error:null}),
     ids.length ? db.from("service_pickup_schedules").select("id,request_id,pickup_at,notes,status").in("request_id",ids) : Promise.resolve({data:[],error:null}),
     ids.length ? db.from("service_delivery_tasks").select("id,request_id,delivery_address,status,scheduled_at,delivered_at").in("request_id",ids) : Promise.resolve({data:[],error:null}),
@@ -32,8 +33,9 @@ export async function GET() {
     ids.length ? db.from("service_electronic_signatures").select("id,request_id,status,provider").in("request_id",ids) : Promise.resolve({data:[],error:null}),
     ids.length ? db.from("service_payments").select("id,request_id,amount,currency,status,provider").in("request_id",ids) : Promise.resolve({data:[],error:null}),
     db.from("service_findings").select("id,title,category,description,status,created_at").eq("village_id",context.villageId).order("created_at",{ascending:false}).limit(50),
+    db.from("service_digital_deliveries").select("id,request_id,document_id,status,created_at").eq("village_id",context.villageId).order("created_at",{ascending:false}).limit(100),
   ]);
-  return NextResponse.json({data:requests ?? [],events:events.data ?? [],pickups:pickups.data ?? [],deliveries:deliveries.data ?? [],surveys:surveys.data ?? [],signatures:signatures.data ?? [],payments:payments.data ?? [],findings:findings.data ?? []});
+  return NextResponse.json({data:requests ?? [],events:events.data ?? [],pickups:pickups.data ?? [],deliveries:deliveries.data ?? [],surveys:surveys.data ?? [],signatures:signatures.data ?? [],payments:payments.data ?? [],findings:findings.data ?? [],digitalDeliveries:digitalDeliveries.data ?? []});
 }
 
 export async function POST(request:Request) {
@@ -66,6 +68,15 @@ export async function POST(request:Request) {
     return NextResponse.json({data},{status:201});
   }
   if (!isStaff) return NextResponse.json({error:"Aksi ini hanya dapat dilakukan petugas desa."},{status:403});
+  if (input.action === "digital_delivery") {
+    if (!isStaff) return NextResponse.json({error:"Hanya petugas desa yang dapat mengirim surat digital."},{status:403});
+    if (!["approved","completed"].includes(serviceRequest.status)) return NextResponse.json({error:"Surat digital hanya dapat dikirim setelah permohonan disetujui."},{status:409});
+    const {data:document}=await db.from("documents").select("id").eq("id",input.documentId).eq("village_id",context.villageId).maybeSingle();
+    if (!document) return NextResponse.json({error:"Dokumen tidak ditemukan pada desa ini."},{status:404});
+    const {data,error}=await db.from("service_digital_deliveries").insert({village_id:context.villageId,request_id:input.requestId,document_id:input.documentId,recipient_id:serviceRequest.applicant_id,delivered_by:context.userId}).select("id").single();
+    if (error) return NextResponse.json({error:"Pengiriman surat digital gagal dicatat."},{status:400});
+    return NextResponse.json({data},{status:201});
+  }
   if (input.action === "event") {
     const {data,error} = await db.from("service_tracking_events").insert({village_id:context.villageId,request_id:input.requestId,event_type:input.eventType,title:input.title,description:input.description,visible_to_citizen:input.visibleToCitizen,actor_id:context.userId}).select("id").single();
     if (error) return NextResponse.json({error:"Aktivitas tracking gagal disimpan."},{status:400});
