@@ -85,13 +85,20 @@ do $$ declare t text; begin
   execute format('grant select,insert,update,delete on public.%I to authenticated',t);
  end loop;
 end $$;
--- Citizen read access is intentionally limited to public listings; welfare beneficiary rows stay staff-only.
-create policy village_products_public_read on public.village_products for select to authenticated
-using(status='published' and app_private.has_role(village_id,array['citizen']));
-create policy village_jobs_public_read on public.village_job_posts for select to authenticated
-using(status='published' and app_private.has_role(village_id,array['citizen']));
-create policy village_potential_public_read on public.village_economic_potentials for select to authenticated
-using(status='published' and app_private.has_role(village_id,array['citizen']));
+-- Merge staff and citizen visibility into one permissive policy per public catalogue table.
+-- This avoids overlapping permissive SELECT policies while keeping beneficiary data staff-only.
+drop policy village_products_staff_read on public.village_products;
+create policy village_products_staff_read on public.village_products for select to authenticated
+using(app_private.is_platform_admin() or app_private.has_role(village_id,array['village_admin','village_head','village_secretary','operator'])
+  or (status='published' and app_private.has_role(village_id,array['citizen'])));
+drop policy village_job_posts_staff_read on public.village_job_posts;
+create policy village_job_posts_staff_read on public.village_job_posts for select to authenticated
+using(app_private.is_platform_admin() or app_private.has_role(village_id,array['village_admin','village_head','village_secretary','operator'])
+  or (status='published' and app_private.has_role(village_id,array['citizen'])));
+drop policy village_economic_potentials_staff_read on public.village_economic_potentials;
+create policy village_economic_potentials_staff_read on public.village_economic_potentials for select to authenticated
+using(app_private.is_platform_admin() or app_private.has_role(village_id,array['village_admin','village_head','village_secretary','operator'])
+  or (status='published' and app_private.has_role(village_id,array['citizen'])));
 do $$ declare t text; begin
  foreach t in array array['village_businesses','village_products','village_bumdes_units','village_welfare_programs','village_welfare_beneficiaries','village_economic_potentials','village_empowerment_programs','village_job_posts'] loop
   execute format('create trigger %I before update on public.%I for each row execute function public.set_updated_at()',t||'_set_updated_at',t);
