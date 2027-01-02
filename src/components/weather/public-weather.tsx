@@ -42,7 +42,7 @@ export function PublicWeather() {
   const [notice, setNotice] = useState("");
 
   useEffect(() => {
-    if (query.trim().length < 2) { setVillages([]); return; }
+    if (query.trim().length < 2) return;
     const timer = window.setTimeout(async () => {
       setSearching(true);
       try {
