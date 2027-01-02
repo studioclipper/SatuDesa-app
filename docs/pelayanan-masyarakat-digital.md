@@ -27,7 +27,7 @@ Before enabling electronic signatures:
 4. Never treat a drawn signature image or a QR token alone as a legally valid certified electronic signature.
 
 ## Database deployment
-Migrations: `20270102150000_digital_public_service_workflow.sql`, `20270102153000_service_digital_delivery.sql`, and `20270102160000_service_center_tenant_guards.sql`.
+Migrations: `20270102150000_digital_public_service_workflow.sql`, `20270102153000_service_digital_delivery.sql`, and `20270102160000_service_center_tenant_guards.sql`, and `20270102170000_service_tracking_initial_event.sql`.
 
 Review the migration against the target Supabase project, take a backup, and apply through the project's protected migration workflow. Do not apply it directly to production without review. The migration adds RLS-protected tables and a limited public verification RPC.
 
