@@ -36,7 +36,7 @@ export async function GET(request: Request) {
     const { data: village, error: villageError } = await db.from("villages")
       .select("id,name,province_name,regency_name,district_name,bmkg_adm4")
       .eq("id", villageId).eq("is_active", true).maybeSingle();
-    if (villageError) return response({ error: "Gagal membaca wilayah desa." }, 500);
+    if (villageError?.code === "42703") return response({ error: "Migrasi SatuDesa Weather belum diterapkan di database. Administrator perlu menjalankan migrasi BMKG terlebih dahulu." }, 503);\n    if (villageError) return response({ error: "Gagal membaca wilayah desa." }, 500);
     if (!village) return response({ error: "Desa tidak ditemukan." }, 404);
     if (!village.bmkg_adm4) return response({ error: "Kode wilayah BMKG untuk desa ini belum diatur oleh administrator desa.", needsSetup: true }, 409);
 
