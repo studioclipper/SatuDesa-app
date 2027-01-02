@@ -27,7 +27,7 @@ const schemas: Record<ModuleKey,z.ZodType<Record<string,unknown>>> = {
  jobs: z.object({title:z.string().trim().min(3).max(160),employer:z.string().trim().min(2).max(160),description:z.string().max(3000).default(""),employment_type:z.enum(["full_time","part_time","contract","internship","training"]).default("full_time"),location:z.string().max(300).default(""),contact_phone:z.string().max(40).default(""),closes_on:z.string().optional().or(z.literal("")),status:z.enum(["draft","published","closed","filled"]).default("draft")}),
 };
 const labels: Record<ModuleKey,string> = {businesses:"UMKM",products:"Produk desa",bumdes:"BUMDes",welfare:"Program bantuan",beneficiaries:"Penerima bantuan",potentials:"Potensi ekonomi",empowerment:"Pemberdayaan",jobs:"Lowongan kerja"};
-function moduleKey(value: string | null): ModuleKey | null { return value && value in tables ? value as ModuleKey : null; }
+function moduleKey(value: string | null): ModuleKey | null { return value && Object.hasOwn(tables,value) ? value as ModuleKey : null; }
 
 export async function GET(request: Request) {
  const c=await getSessionContext(); if(!c)return NextResponse.json({error:"Unauthorized"},{status:401});
@@ -54,7 +54,7 @@ export async function POST(request: Request) {
  if(key==="beneficiaries"&&c.role==="operator")return NextResponse.json({error:"Verifikasi penerima bantuan memerlukan Admin atau Sekretaris Desa."},{status:403});
  const parsed=schemas[key].safeParse(body.data);
  if(!parsed.success)return NextResponse.json({error:"Periksa kembali isian "+labels[key].toLowerCase()+"."},{status:400});
- const payload={...parsed.data,village_id:c.villageId,created_by:c.userId};
+ const payload:Record<string,unknown>={...parsed.data,village_id:c.villageId,created_by:c.userId};
  for(const field of ["starts_on","ends_on","closes_on","image_url","resident_id","family_id"]){if(payload[field]==="")payload[field]=null;}
  const db=await createSupabaseServerClient();
  const {data,error}=await db.from(tables[key]).insert(payload).select("*").single();
