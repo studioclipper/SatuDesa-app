@@ -8,7 +8,7 @@ create unique index if not exists residents_id_village_unique
 create table if not exists public.resident_families (
   id uuid primary key default gen_random_uuid(),
   village_id uuid not null references public.villages(id) on delete cascade,
-  family_number text not null check (char_length(family_number) = 16 and family_number !~ '[^0-9]')
+  family_number text not null check (char_length(family_number) = 16 and family_number !~ '[^0-9]'),
   head_resident_id uuid,
   territory_id uuid references public.territorial_units(id) on delete set null,
   address text not null default '',
