@@ -16,10 +16,10 @@ select ok((select relrowsecurity from pg_class where oid='public.village_welfare
 select ok((select relrowsecurity from pg_class where oid='public.village_economic_potentials'::regclass),'economic potential table enforces RLS');
 select ok((select relrowsecurity from pg_class where oid='public.village_empowerment_programs'::regclass),'empowerment table enforces RLS');
 select ok((select relrowsecurity from pg_class where oid='public.village_job_posts'::regclass),'job post table enforces RLS');
-select has_policy('public','village_products','village_products_public_read','published products are visible to citizen role');
-select has_policy('public','village_job_posts','village_jobs_public_read','published job posts are visible to citizen role');
-select has_policy('public','village_economic_potentials','village_potential_public_read','published potentials are visible to citizen role');
-select has_policy('public','village_welfare_beneficiaries','village_welfare_beneficiaries_staff_read','beneficiary data has a staff-only read policy');
+select ok(exists(select 1 from pg_policies where schemaname='public' and tablename='village_products' and policyname='village_products_staff_read' and qual ilike '%citizen%'),'published products are visible to citizen role');
+select ok(exists(select 1 from pg_policies where schemaname='public' and tablename='village_job_posts' and policyname='village_job_posts_staff_read' and qual ilike '%citizen%'),'published job posts are visible to citizen role');
+select ok(exists(select 1 from pg_policies where schemaname='public' and tablename='village_economic_potentials' and policyname='village_economic_potentials_staff_read' and qual ilike '%citizen%'),'published potentials are visible to citizen role');
+select ok(exists(select 1 from pg_policies where schemaname='public' and tablename='village_welfare_beneficiaries' and policyname='village_welfare_beneficiaries_staff_read'),'beneficiary data has a staff-only read policy');
 select ok(not exists(select 1 from pg_policies where schemaname='public' and tablename='village_welfare_beneficiaries' and policyname like '%public_read%'),'no public read policy exists for beneficiary records');
 select * from finish();
 rollback;
