@@ -7,7 +7,6 @@ import QRCode from "qrcode";
 import type { SessionContext } from "@/lib/auth/server";
 
 type RequestRow = {id:string;subject:string;service_type:string;status:string;reference_number:string|null;created_at:string;updated_at:string};
-type EventRow = {id:string;request_id:string;event_type:string;title:string;description:string;visible_to_citizen:boolean;created_at:string};
 type Data = {data:RequestRow[];documents:{id:string;title:string}[];events:EventRow[];pickups:{id:string;request_id:string;pickup_at:string;status:string;notes:string}[];deliveries:{id:string;request_id:string;delivery_address:string;status:string;scheduled_at:string|null;delivered_at:string|null}[];surveys:{id:string;request_id:string;rating:number;feedback:string}[];signatures:{id:string;request_id:string;status:string;provider:string|null}[];payments:{id:string;request_id:string;amount:number;currency:string;status:string;provider:string|null}[];findings:{id:string;title:string;category:string;description:string;status:string;created_at:string}[];digitalDeliveries:{id:string;request_id:string;document_id:string;status:string;created_at:string}[]};
 const staff = ["village_admin","village_head","village_secretary","operator"];
 const statusLabel:Record<string,string> = {submitted:"Diajukan",in_review:"Sedang diverifikasi",needs_revision:"Perlu perbaikan",approved:"Disetujui",rejected:"Ditolak",completed:"Selesai"};
