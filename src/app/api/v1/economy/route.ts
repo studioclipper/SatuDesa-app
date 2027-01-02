@@ -27,7 +27,7 @@ const schemas: Record<ModuleKey,z.ZodType<Record<string,unknown>>> = {
  jobs: z.object({title:z.string().trim().min(3).max(160),employer:z.string().trim().min(2).max(160),description:z.string().max(3000).default(""),employment_type:z.enum(["full_time","part_time","contract","internship","training"]).default("full_time"),location:z.string().max(300).default(""),contact_phone:z.string().max(40).default(""),closes_on:z.string().optional().or(z.literal("")),status:z.enum(["draft","published","closed","filled"]).default("draft")}),
 };
 const labels: Record<ModuleKey,string> = {businesses:"UMKM",products:"Produk desa",bumdes:"BUMDes",welfare:"Program bantuan",beneficiaries:"Penerima bantuan",potentials:"Potensi ekonomi",empowerment:"Pemberdayaan",jobs:"Lowongan kerja"};
-function moduleKey(value: string | null): ModuleKey | null { return value && Object.hasOwn(tables,value) ? value as ModuleKey : null; }
+function moduleKey(value: string | null): ModuleKey | null { return value && Object.prototype.hasOwnProperty.call(tables,value) ? value as ModuleKey : null; }
 
 export async function GET(request: Request) {
  const c=await getSessionContext(); if(!c)return NextResponse.json({error:"Unauthorized"},{status:401});
@@ -35,7 +35,7 @@ export async function GET(request: Request) {
  const db=await createSupabaseServerClient(); const url=new URL(request.url); const key=moduleKey(url.searchParams.get("module"));
  if(c.role==="citizen" && key && !["products","jobs","potentials"].includes(key))return NextResponse.json({error:"Modul ini hanya tersedia bagi petugas desa."},{status:403});
  if(key){
-  const query=db.from(tables[key]).select("*").eq("village_id",c.villageId).order("created_at",{ascending:false}).limit(300);
+  const publicColumns:Record<ModuleKey,string>={businesses:"id,name,category,description,address,contact_phone,legal_status,monthly_revenue,employee_count,status,created_at",products:"id,name,category,description,price,stock,image_url,contact_phone,status,created_at",bumdes:"id,name,business_type,manager_name,contact_phone,capital,revenue,expenses,notes,status,created_at",welfare:"id,name,category,source,description,starts_on,ends_on,quota,status,created_at",beneficiaries:"id,program_id,resident_id,family_id,eligibility_note,status,verification_note,distributed_at,created_at",potentials:"id,title,category,description,location,estimated_value,status,created_at",empowerment:"id,title,category,description,organizer,starts_on,ends_on,capacity,status,created_at",jobs:"id,title,employer,description,employment_type,location,contact_phone,closes_on,status,created_at"};\n  const columns=c.role==="citizen"?({products:"id,name,category,description,price,stock,image_url,contact_phone,status,created_at",jobs:"id,title,employer,description,employment_type,location,contact_phone,closes_on,status,created_at",potentials:"id,title,category,description,location,estimated_value,status,created_at"} as Record<string,string>)[key]:publicColumns[key];\n  const query=db.from(tables[key]).select(columns).eq("village_id",c.villageId).order("created_at",{ascending:false}).limit(300);
   const {data,error}=await query;
   if(error)return NextResponse.json({error:"Data "+labels[key].toLowerCase()+" belum dapat dimuat."},{status:400});
   return NextResponse.json({data:data??[]});
@@ -55,7 +55,7 @@ export async function POST(request: Request) {
  const parsed=schemas[key].safeParse(body.data);
  if(!parsed.success)return NextResponse.json({error:"Periksa kembali isian "+labels[key].toLowerCase()+"."},{status:400});
  const payload:Record<string,unknown>={...parsed.data,village_id:c.villageId,created_by:c.userId};
- for(const field of ["starts_on","ends_on","closes_on","image_url","resident_id","family_id"]){if(payload[field]==="")payload[field]=null;}
+ for(const field of ["starts_on","ends_on","closes_on","image_url","resident_id","family_id"]){if(payload[field]==="")payload[field]=null;}\n if(["products","jobs","potentials"].includes(key))payload.status="draft";
  const db=await createSupabaseServerClient();
  const {data,error}=await db.from(tables[key]).insert(payload).select("*").single();
  if(error)return NextResponse.json({error:error.code==="23503"?"Referensi data tidak ditemukan pada desa ini.":"Data gagal disimpan. Periksa relasi dan isian."},{status:400});
