@@ -7,7 +7,7 @@ create table if not exists public.village_businesses (
  monthly_revenue numeric(18,2) not null default 0 check(monthly_revenue>=0), employee_count integer not null default 0 check(employee_count>=0),
  status text not null default 'active' check(status in ('draft','active','needs_review','inactive')),
  created_by uuid not null references auth.users(id), created_at timestamptz not null default now(), updated_at timestamptz not null default now(),
- unique(id,village_id), foreign key(owner_resident_id,village_id) references public.residents(id,village_id) on delete set null (resident_id) (owner_resident_id)
+ unique(id,village_id), foreign key(owner_resident_id,village_id) references public.residents(id,village_id) on delete set null (owner_resident_id)
 );
 create table if not exists public.village_products (
  id uuid primary key default gen_random_uuid(), village_id uuid not null references public.villages(id) on delete cascade,
@@ -40,7 +40,7 @@ create table if not exists public.village_welfare_beneficiaries (
  verification_note text not null default '', distributed_at timestamptz, created_by uuid not null references auth.users(id),
  created_at timestamptz not null default now(), updated_at timestamptz not null default now(),
  foreign key(program_id,village_id) references public.village_welfare_programs(id,village_id) on delete cascade,
- foreign key(resident_id,village_id) references public.residents(id,village_id) on delete set null,
+ foreign key(resident_id,village_id) references public.residents(id,village_id) on delete set null (resident_id),
  foreign key(family_id,village_id) references public.resident_families(id,village_id) on delete set null (family_id),
  check(resident_id is not null or family_id is not null)
 );
