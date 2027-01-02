@@ -22,7 +22,9 @@ export function PopulationAdministration({ context }: { context: SessionContext 
   const [familyOpen, setFamilyOpen] = useState(false);
   const [eventOpen, setEventOpen] = useState(false);
   const [residentOpen, setResidentOpen] = useState(false);
-  const [refresh, setRefresh] = useState(0);\n  const canManageFamilies = ["village_admin","operator"].includes(context.role);\n  const canRecordEvents = ["village_admin","village_secretary","operator"].includes(context.role);
+  const [refresh, setRefresh] = useState(0);
+  const canManageFamilies = ["village_admin","operator"].includes(context.role);
+  const canRecordEvents = ["village_admin","village_secretary","operator"].includes(context.role);
 
   useEffect(() => {
     let active = true;
