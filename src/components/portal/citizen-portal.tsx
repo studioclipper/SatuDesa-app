@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import {
   ArrowRight, Bell, CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, CircleHelp,
   ClipboardList, FileText, Grid2X2, HandHeart, Home, MapPin, MessageCircle,
-  Newspaper, Search, Send, ShieldCheck, Sparkles, UserRound, Wallet, X, Sun, Moon,
+  Newspaper, Search, Send, ShieldCheck, ShoppingBag, Sparkles, UserRound, Wallet, X, Sun, Moon,
   BellRing, CalendarRange, ChartNoAxesColumnIncreasing, FilePlus2, Headphones, Info, Megaphone,
 } from "lucide-react";
 import type { SessionContext } from "@/lib/auth/server";
@@ -146,6 +146,7 @@ export function CitizenPortal({ context }: { context: SessionContext }) {
     <header className="cp-header">
       <Link href="/citizen" aria-label="Beranda Portal Masyarakat"><SatuDesaLogo markClassName="h-9 w-9" /></Link>
       <div className="cp-header-actions">
+        <Link href="/ekonomi-desa" className="cp-icon-button" aria-label="Ekonomi dan produk desa" title="Ekonomi dan produk desa"><ShoppingBag size={18}/></Link>
         <button className="cp-icon-button cp-notification-trigger" type="button" aria-label={`Notifikasi, ${unreadCount} belum dibaca`} title="Notifikasi" onClick={() => setNotificationOpen(true)}><Bell size={18}/>{unreadCount > 0 && <span className="cp-notification-count">{unreadCount > 9 ? "9+" : unreadCount}</span>}</button>
         <button className="cp-icon-button" type="button" aria-label="Bantuan" title="Bantuan" onClick={() => setNotice("Butuh bantuan? Gunakan menu Pengaduan Masyarakat untuk menghubungi perangkat desa.")}><CircleHelp size={18}/></button>
         <button className="cp-icon-button" type="button" aria-label={darkMode ? "Aktifkan mode terang" : "Aktifkan mode gelap"} title={darkMode ? "Mode terang" : "Mode gelap"} aria-pressed={darkMode} onClick={() => setDarkMode(value => !value)}>{darkMode ? <Sun size={18}/> : <Moon size={18}/>}</button>
