@@ -10,7 +10,7 @@ const schema = z.discriminatedUnion("action", [
   z.object({action:z.literal("issue_qr"),requestId:z.string().uuid(),registerNumber:z.string().trim().min(2).max(80),documentTitle:z.string().trim().min(3).max(180)}),
   z.object({action:z.literal("pickup"),requestId:z.string().uuid(),pickupAt:z.string().datetime(),notes:z.string().max(500).default("")}),
   z.object({action:z.literal("delivery"),requestId:z.string().uuid(),deliveryAddress:z.string().trim().min(5).max(500),deliveryNote:z.string().max(500).default(""),scheduledAt:z.string().datetime().optional()}),
-  z.object({action:z.literal("update_delivery"),deliveryId:z.string().uuid(),status:z.enum(["assigned","out_for_delivery","delivered","failed","cancelled"])}),
+  z.object({action:z.literal("update_delivery"),requestId:z.string().uuid(),deliveryId:z.string().uuid(),status:z.enum(["assigned","out_for_delivery","delivered","failed","cancelled"])}),
   z.object({action:z.literal("survey"),requestId:z.string().uuid(),rating:z.number().int().min(1).max(5),feedback:z.string().max(1000).default("")}),
   z.object({action:z.literal("digital_delivery"),requestId:z.string().uuid(),documentId:z.string().uuid()}),
   z.object({action:z.literal("finding"),requestId:z.string().uuid().optional(),title:z.string().trim().min(4).max(160),category:z.string().trim().min(2).max(60),description:z.string().trim().min(10).max(3000)}),
