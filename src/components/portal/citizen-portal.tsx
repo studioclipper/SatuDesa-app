@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import {
   ArrowRight, Bell, CalendarDays, CheckCircle2, ChevronRight, CircleHelp,
   ClipboardList, FileText, Grid2X2, HandHeart, Home, MapPin, MessageCircle,
-  Newspaper, Search, Send, ShieldCheck, Sparkles, UserRound, Wallet, X,
+  Newspaper, Search, Send, ShieldCheck, ShoppingBag, Sparkles, UserRound, Wallet, X,
 } from "lucide-react";
 import type { SessionContext } from "@/lib/auth/server";
 import { SatuDesaLogo } from "@/components/brand/satudesa-logo";
@@ -111,6 +111,7 @@ export function CitizenPortal({ context }: { context: SessionContext }) {
     <header className="cp-header">
       <Link href="/citizen" aria-label="Beranda Portal Masyarakat"><SatuDesaLogo markClassName="h-9 w-9" /></Link>
       <div className="cp-village"><MapPin size={14}/><span>{context.villageName ?? "Desa Anda"}</span></div>
+      <Link href="/ekonomi-desa" className="cp-icon-button" aria-label="Ekonomi dan produk desa"><ShoppingBag size={19}/></Link>
       <button className="cp-icon-button" aria-label="Notifikasi" onClick={() => setNotice("Anda sudah melihat informasi terbaru.")}><Bell size={19}/></button>
     </header>
 
