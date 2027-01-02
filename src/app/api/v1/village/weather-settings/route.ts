@@ -17,9 +17,9 @@ export async function GET() {
   if (!context?.villageId || !["village_admin", "village_head"].includes(context.role)) {
     return NextResponse.json({ error: "Akses hanya untuk administrator atau kepala desa." }, { status: 403 });
   }
-  const { data, error } = await serviceClient().from("villages").select("bmkg_adm4").eq("id", context.villageId).maybeSingle();
+  const { data, error } = await serviceClient().from("villages").select("id,name,bmkg_adm4").eq("id", context.villageId).maybeSingle();
   if (error) return NextResponse.json({ error: "Gagal membaca pengaturan wilayah." }, { status: 500 });
-  return NextResponse.json({ adm4: data?.bmkg_adm4 ?? "" });
+  return NextResponse.json({ villageId: data?.id ?? null, villageName: data?.name ?? null, adm4: data?.bmkg_adm4 ?? "" });
 }
 
 export async function POST(request: Request) {
