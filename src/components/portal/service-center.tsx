@@ -23,8 +23,8 @@ export function ServiceCenter({context}: {context:SessionContext}) {
   const [tab,setTab] = useState<"tracking"|"findings">("tracking");
   const isStaff = staff.includes(context.role);
   const load = useCallback(async()=>{const response=await fetch("/api/v1/service-center");const result=await response.json();if(response.ok){setData(result);setSelected(current=>current||result.data?.[0]?.id||"");}},[]);
-  useEffect(()=>{void load();},[load]);
-  useEffect(()=>{if(!qrUrl){setQrImage("");return;}QRCode.toDataURL(qrUrl,{width:240,margin:2,errorCorrectionLevel:"M"}).then(setQrImage).catch(()=>setQrImage(""));},[qrUrl]);
+  useEffect(()=>{let active=true;fetch("/api/v1/service-center").then(async response=>({ok:response.ok,data:await response.json()})).then(({ok,data:result})=>{if(active&&ok){setData(result);setSelected(current=>current||result.data?.[0]?.id||"");}}).catch(()=>{if(active)setNotice("Data pelayanan gagal dimuat.");});return()=>{active=false;};},[]);
+  useEffect(()=>{if(qrUrl){QRCode.toDataURL(qrUrl,{width:240,margin:2,errorCorrectionLevel:"M"}).then(setQrImage).catch(()=>setQrImage(""));}},[qrUrl]);
   const current = data.data.find(item=>item.id===selected);
   const timeline = useMemo(()=>data.events.filter(item=>item.request_id===selected && (isStaff||item.visible_to_citizen)),[data.events,selected,isStaff]);
   async function send(payload:Record<string,unknown>) {
