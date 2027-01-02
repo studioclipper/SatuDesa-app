@@ -7,7 +7,7 @@ create table if not exists public.village_businesses (
  monthly_revenue numeric(18,2) not null default 0 check(monthly_revenue>=0), employee_count integer not null default 0 check(employee_count>=0),
  status text not null default 'active' check(status in ('draft','active','needs_review','inactive')),
  created_by uuid not null references auth.users(id), created_at timestamptz not null default now(), updated_at timestamptz not null default now(),
- unique(id,village_id), foreign key(owner_resident_id,village_id) references public.residents(id,village_id) on delete set null
+ unique(id,village_id), foreign key(owner_resident_id,village_id) references public.residents(id,village_id) on delete set null (resident_id) (owner_resident_id)
 );
 create table if not exists public.village_products (
  id uuid primary key default gen_random_uuid(), village_id uuid not null references public.villages(id) on delete cascade,
@@ -15,7 +15,7 @@ create table if not exists public.village_products (
  description text not null default '', price numeric(18,2) not null check(price>=0), stock integer not null default 0 check(stock>=0),
  image_url text, contact_phone text not null default '', status text not null default 'draft' check(status in ('draft','published','inactive','sold_out')),
  created_by uuid not null references auth.users(id), created_at timestamptz not null default now(), updated_at timestamptz not null default now(),
- unique(id,village_id), foreign key(business_id,village_id) references public.village_businesses(id,village_id) on delete set null
+ unique(id,village_id), foreign key(business_id,village_id) references public.village_businesses(id,village_id) on delete set null (business_id)
 );
 create table if not exists public.village_bumdes_units (
  id uuid primary key default gen_random_uuid(), village_id uuid not null references public.villages(id) on delete cascade,
@@ -31,7 +31,7 @@ create table if not exists public.village_welfare_programs (
  description text not null default '', starts_on date, ends_on date, quota integer not null default 0 check(quota>=0),
  status text not null default 'draft' check(status in ('draft','active','closed','completed')),
  created_by uuid not null references auth.users(id), created_at timestamptz not null default now(), updated_at timestamptz not null default now(),
- check(ends_on is null or starts_on is null or ends_on>=starts_on)
+ check(ends_on is null or starts_on is null or ends_on>=starts_on), unique(id,village_id)
 );
 create table if not exists public.village_welfare_beneficiaries (
  id uuid primary key default gen_random_uuid(), village_id uuid not null references public.villages(id) on delete cascade,
@@ -41,7 +41,7 @@ create table if not exists public.village_welfare_beneficiaries (
  created_at timestamptz not null default now(), updated_at timestamptz not null default now(),
  foreign key(program_id,village_id) references public.village_welfare_programs(id,village_id) on delete cascade,
  foreign key(resident_id,village_id) references public.residents(id,village_id) on delete set null,
- foreign key(family_id,village_id) references public.resident_families(id,village_id) on delete set null,
+ foreign key(family_id,village_id) references public.resident_families(id,village_id) on delete set null (family_id),
  check(resident_id is not null or family_id is not null)
 );
 create table if not exists public.village_economic_potentials (
@@ -80,7 +80,7 @@ do $$ declare t text; begin
   execute format('alter table public.%I enable row level security',t);
   execute format('create policy %I on public.%I for select to authenticated using (app_private.is_platform_admin() or app_private.has_role(village_id,array[''village_admin'',''village_head'',''village_secretary'',''operator'']))',t||'_staff_read',t);
   execute format('create policy %I on public.%I for insert to authenticated with check (created_by=(select auth.uid()) and (app_private.is_platform_admin() or app_private.has_role(village_id,array[''village_admin'',''village_secretary'',''operator''])))',t||'_staff_insert',t);
-  execute format('create policy %I on public.%I for update to authenticated using (app_private.is_platform_admin() or app_private.has_role(village_id,array[''village_admin'',''village_secretary''])) with check (app_private.is_platform_admin() or app_private.has_role(village_id,array[''village_admin'',''village_secretary'']))',t||'_staff_update',t);
+  execute format('create policy %I on public.%I for update to authenticated using (app_private.is_platform_admin() or app_private.has_role(village_id,array[''village_admin'',''village_head'',''village_secretary''])) with check (app_private.is_platform_admin() or app_private.has_role(village_id,array[''village_admin'',''village_head'',''village_secretary'']))',t||'_staff_update',t);
   execute format('create policy %I on public.%I for delete to authenticated using (app_private.is_platform_admin() or app_private.has_role(village_id,array[''village_admin'']))',t||'_staff_delete',t);
   execute format('grant select,insert,update,delete on public.%I to authenticated',t);
  end loop;
