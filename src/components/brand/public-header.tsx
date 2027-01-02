@@ -27,7 +27,7 @@ export function PublicHeader() {
       <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <Link href="/" aria-label="SatuDesa — beranda" className="shrink-0"><SatuDesaLogo markClassName="h-10 w-10 shrink-0" /></Link>
         <nav aria-label="Navigasi utama" className="hidden items-center gap-1 md:flex">
-          {items.map((item) => <Link key={item.href} href={item.href} className="rounded-xl px-4 py-2.5 text-[13px] font-semibold text-slate-600 transition hover:bg-[#edf5f0] hover:text-[#0B4D3B]">{item.label}</a>)}
+          {items.map((item) => <Link key={item.href} href={item.href} className="rounded-xl px-4 py-2.5 text-[13px] font-semibold text-slate-600 transition hover:bg-[#edf5f0] hover:text-[#0B4D3B]">{item.label}</Link>)}
         </nav>
         <div className="hidden items-center gap-2 md:flex">
           <Link href="/login" className="rounded-xl px-4 py-2.5 text-sm font-semibold text-[#0B4D3B] transition hover:bg-[#edf5f0]">Masuk</Link>
