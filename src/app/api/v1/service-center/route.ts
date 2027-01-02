@@ -10,6 +10,7 @@ const schema = z.discriminatedUnion("action", [
   z.object({action:z.literal("issue_qr"),requestId:z.string().uuid(),registerNumber:z.string().trim().min(2).max(80),documentTitle:z.string().trim().min(3).max(180)}),
   z.object({action:z.literal("pickup"),requestId:z.string().uuid(),pickupAt:z.string().datetime(),notes:z.string().max(500).default("")}),
   z.object({action:z.literal("delivery"),requestId:z.string().uuid(),deliveryAddress:z.string().trim().min(5).max(500),deliveryNote:z.string().max(500).default(""),scheduledAt:z.string().datetime().optional()}),
+  z.object({action:z.literal("update_delivery"),deliveryId:z.string().uuid(),status:z.enum(["assigned","out_for_delivery","delivered","failed","cancelled"])}),
   z.object({action:z.literal("survey"),requestId:z.string().uuid(),rating:z.number().int().min(1).max(5),feedback:z.string().max(1000).default("")}),
   z.object({action:z.literal("digital_delivery"),requestId:z.string().uuid(),documentId:z.string().uuid()}),
   z.object({action:z.literal("finding"),requestId:z.string().uuid().optional(),title:z.string().trim().min(4).max(160),category:z.string().trim().min(2).max(60),description:z.string().trim().min(10).max(3000)}),
@@ -48,6 +49,7 @@ export async function POST(request:Request) {
   const db = await createSupabaseServerClient();
   const isStaff = staffRoles.includes(context.role);
   if (input.action === "finding") {
+    if (input.requestId) { const {data:related}=await db.from("service_requests").select("id").eq("id",input.requestId).eq("village_id",context.villageId).maybeSingle(); if (!related) return NextResponse.json({error:"Permohonan terkait tidak ditemukan pada desa ini."},{status:404}); }
     const {data,error} = await db.from("service_findings").insert({village_id:context.villageId,reporter_id:context.userId,request_id:input.requestId ?? null,title:input.title,category:input.category,description:input.description}).select("id").single();
     if (error) return NextResponse.json({error:"Temuan gagal disimpan."},{status:400});
     return NextResponse.json({data},{status:201});
@@ -78,9 +80,23 @@ export async function POST(request:Request) {
     return NextResponse.json({data},{status:201});
   }
   if (input.action === "event") {
+    if (["approved","rejected"].includes(input.eventType) && !["village_admin","village_head","village_secretary"].includes(context.role)) return NextResponse.json({error:"Keputusan akhir hanya dapat dicatat pejabat berwenang."},{status:403});
     const {data,error} = await db.from("service_tracking_events").insert({village_id:context.villageId,request_id:input.requestId,event_type:input.eventType,title:input.title,description:input.description,visible_to_citizen:input.visibleToCitizen,actor_id:context.userId}).select("id").single();
     if (error) return NextResponse.json({error:"Aktivitas tracking gagal disimpan."},{status:400});
+    const nextStatus:Record<string,string> = {verified:"in_review",revision_requested:"needs_revision",approved:"approved",rejected:"rejected",completed:"completed"};
+    if (nextStatus[input.eventType]) {
+      const {error:statusError}=await db.from("service_requests").update({status:nextStatus[input.eventType]}).eq("id",input.requestId).eq("village_id",context.villageId);
+      if (statusError) return NextResponse.json({error:"Aktivitas tercatat, tetapi status permohonan gagal diperbarui."},{status:400});
+    }
     return NextResponse.json({data},{status:201});
+  }
+  if (input.action === "update_delivery") {
+    const {data:task}=await db.from("service_delivery_tasks").select("id,request_id").eq("id",input.deliveryId).eq("village_id",context.villageId).maybeSingle();
+    if (!task) return NextResponse.json({error:"Tugas pengantaran tidak ditemukan."},{status:404});
+    const {data,error}=await db.from("service_delivery_tasks").update({status:input.status,delivered_at:input.status==="delivered"?new Date().toISOString():null,officer_id:context.userId}).eq("id",input.deliveryId).select("id").single();
+    if (error) return NextResponse.json({error:"Status pengantaran gagal diperbarui."},{status:400});
+    await db.from("service_tracking_events").insert({village_id:context.villageId,request_id:task.request_id,event_type:input.status==="delivered"?"delivered":input.status==="out_for_delivery"?"out_for_delivery":"delivery_assigned",title:"Status pengantaran: "+input.status.replaceAll("_"," "),actor_id:context.userId,visible_to_citizen:true});
+    return NextResponse.json({data},{status:200});
   }
   if (input.action === "issue_qr") {
     if (!["village_admin","village_head","village_secretary"].includes(context.role)) return NextResponse.json({error:"Hanya pejabat berwenang yang dapat menerbitkan QR verifikasi."},{status:403});
