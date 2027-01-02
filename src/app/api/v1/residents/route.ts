@@ -24,7 +24,7 @@ export async function GET() {
   }
   const db = await createSupabaseServerClient();
   const editableFields = ["village_admin", "operator"].includes(c.role);
-  let q = db.from("residents").select(editableFields ? "id,nik_masked,full_name,family_number,gender,birth_date,address,phone,territory_id,updated_at" : "id,nik_masked,full_name,territory_id,updated_at").order("full_name").limit(200);
+  let q = db.from("residents").select(editableFields ? "id,nik_masked,full_name,family_number,gender,birth_date,address,phone,territory_id,resident_status,updated_at" : "id,nik_masked,full_name,territory_id,updated_at").order("full_name").limit(200);
   if (c.villageId) q = q.eq("village_id", c.villageId);
   if (c.territoryId) q = q.eq("territory_id", c.territoryId);
   const { data, error } = await q;
