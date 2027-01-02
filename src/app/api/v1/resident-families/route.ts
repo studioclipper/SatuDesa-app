@@ -5,7 +5,7 @@ import { getSessionContext } from "@/lib/auth/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 const schema = z.object({
-  familyNumber: z.string().trim().min(8).max(30),
+  familyNumber: z.string().trim().regex(/^\\d{16}$/, "Nomor KK harus terdiri dari 16 digit."),
   headResidentId: z.string().uuid(),
   territoryId: z.string().uuid().nullable().optional(),
   address: z.string().trim().max(500).default(""),
@@ -65,5 +65,5 @@ export async function POST(request: Request) {
     await admin.from("resident_families").delete().eq("id", family.id).eq("village_id", c.villageId);
     return NextResponse.json({ error: memberError.code === "23505" ? "Salah satu anggota sudah tercatat dalam KK lain." : "Anggota keluarga gagal disimpan." }, { status: 400 });
   }
-  return NextResponse.json({ data: { id: family.id }, message: "Data KK berhasil disimpan." }, { status: 201 });
+  const { error: syncError } = await admin.from("residents").update({ family_number: input.familyNumber }).eq("village_id", c.villageId).in("id", ids);\n  if (syncError) {\n    await admin.from("resident_families").delete().eq("id", family.id).eq("village_id", c.villageId);\n    return NextResponse.json({ error: "Nomor KK gagal disinkronkan ke data penduduk." }, { status: 400 });\n  }\n  return NextResponse.json({ data: { id: family.id }, message: "Data KK berhasil disimpan." }, { status: 201 });
 }
