@@ -18,7 +18,7 @@ export async function GET() {
     return NextResponse.json({ error: "Akses hanya untuk administrator atau kepala desa." }, { status: 403 });
   }
   const { data, error } = await serviceClient().from("villages").select("id,name,bmkg_adm4").eq("id", context.villageId).maybeSingle();
-  if (error) return NextResponse.json({ error: "Gagal membaca pengaturan wilayah." }, { status: 500 });
+  if (error?.code === "42703") return NextResponse.json({ error: "Migrasi SatuDesa Weather belum diterapkan di database." }, { status: 503 });\n  if (error) return NextResponse.json({ error: "Gagal membaca pengaturan wilayah." }, { status: 500 });
   return NextResponse.json({ villageId: data?.id ?? null, villageName: data?.name ?? null, adm4: data?.bmkg_adm4 ?? "" });
 }
 
@@ -32,6 +32,6 @@ export async function POST(request: Request) {
   const adm4 = typeof body.adm4 === "string" ? body.adm4.trim() : "";
   if (adm4 && !/^\d{13}$/.test(adm4)) return NextResponse.json({ error: "Kode ADM4 BMKG harus terdiri dari 13 digit." }, { status: 400 });
   const { error } = await serviceClient().from("villages").update({ bmkg_adm4: adm4 || null, updated_at: new Date().toISOString() }).eq("id", context.villageId);
-  if (error) return NextResponse.json({ error: "Gagal menyimpan kode wilayah BMKG." }, { status: 500 });
+  if (error?.code === "42703") return NextResponse.json({ error: "Migrasi SatuDesa Weather belum diterapkan di database." }, { status: 503 });\n  if (error) return NextResponse.json({ error: "Gagal menyimpan kode wilayah BMKG." }, { status: 500 });
   return NextResponse.json({ success: true, adm4 });
 }
